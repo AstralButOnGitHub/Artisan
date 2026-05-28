@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "ceramics",
+  "version": "${version}",
+  "name": "Ceramics",
+  "description": "Adds new biomes and blocks to caves",
+  "authors": [],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/ceramics/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-datagen": [
+      "dev.astral.ceramics.client.CeramicsDataGenerator"
+    ],
+    "client": [
+      "dev.astral.ceramics.client.CeramicsClient"
+    ],
+    "main": [
+      "dev.astral.ceramics.Ceramics"
+    ]
+  },
+  "mixins": [
+    "ceramics.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}

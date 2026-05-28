@@ -1,0 +1,56 @@
+{
+  "priority": 500,
+  "add": {
+    "ceramics:small_brown_pot": [
+      "ceramics:small_red_pot",
+      "ceramics:small_orange_pot",
+      "ceramics:small_yellow_pot",
+      "ceramics:small_lime_pot",
+      "ceramics:small_green_pot",
+      "ceramics:small_cyan_pot",
+      "ceramics:small_light_blue_pot",
+      "ceramics:small_blue_pot",
+      "ceramics:small_purple_pot",
+      "ceramics:small_magenta_pot",
+      "ceramics:small_pink_pot",
+      "ceramics:small_white_pot",
+      "ceramics:small_light_gray_pot",
+      "ceramics:small_dark_gray_pot",
+      "ceramics:small_black_pot"
+    ],
+    "ceramics:tall_brown_pot": [
+      "ceramics:tall_red_pot",
+      "ceramics:tall_orange_pot",
+      "ceramics:tall_yellow_pot",
+      "ceramics:tall_lime_pot",
+      "ceramics:tall_green_pot",
+      "ceramics:tall_cyan_pot",
+      "ceramics:tall_light_blue_pot",
+      "ceramics:tall_blue_pot",
+      "ceramics:tall_purple_pot",
+      "ceramics:tall_magenta_pot",
+      "ceramics:tall_pink_pot",
+      "ceramics:tall_white_pot",
+      "ceramics:tall_light_gray_pot",
+      "ceramics:tall_dark_gray_pot",
+      "ceramics:tall_black_pot"
+    ],
+    "ceramics:wide_brown_pot": [
+      "ceramics:wide_red_pot",
+      "ceramics:wide_orange_pot",
+      "ceramics:wide_yellow_pot",
+      "ceramics:wide_lime_pot",
+      "ceramics:wide_green_pot",
+      "ceramics:wide_cyan_pot",
+      "ceramics:wide_light_blue_pot",
+      "ceramics:wide_blue_pot",
+      "ceramics:wide_purple_pot",
+      "ceramics:wide_magenta_pot",
+      "ceramics:wide_pink_pot",
+      "ceramics:wide_white_pot",
+      "ceramics:wide_light_gray_pot",
+      "ceramics:wide_dark_gray_pot",
+      "ceramics:wide_black_pot"
+    ]
+  }
+}
