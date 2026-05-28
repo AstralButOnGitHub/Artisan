@@ -1,9 +1,12 @@
 package dev.astral.ceramics.content.blocks.turntable;
 
 import com.mojang.serialization.MapCodec;
+import dev.astral.ceramics.content.init.CBlockEntities;
 import dev.astral.ceramics.content.init.CBlocks;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityTicker;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -55,6 +58,13 @@ public class TurnTableBlock extends BlockWithEntity {
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         return REAL_SHAPE;
+    }
+
+    @Override
+    @Nullable
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+        return validateTicker(type, CBlockEntities.TURNTABLE_BE,
+                (world1, pos, state1, be) -> be.tick());
     }
 
     @Override

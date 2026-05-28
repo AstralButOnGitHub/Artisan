@@ -15,10 +15,25 @@ import net.minecraft.util.math.BlockPos;
 public class TurnTableBlockEntity extends BlockEntity {
     private TurnTablePotState potState = TurnTablePotState.EMPTY;
     private boolean isSpinny = false;
+
     private float angle = 0;
+    private float spinSpeed;
+    private float targetSpeed;
 
     public TurnTableBlockEntity(BlockPos pos, BlockState state) {
         super(CBlockEntities.TURNTABLE_BE, pos, state);
+    }
+
+    public void tick() {
+        float maxSpeed = 8.0f;
+
+        targetSpeed = isSpinny() ? maxSpeed : 0f;
+
+        float accel = 0.1f;
+
+        spinSpeed += (targetSpeed - spinSpeed) * accel;
+
+        angle += spinSpeed;
     }
 
     @Override
@@ -49,6 +64,14 @@ public class TurnTableBlockEntity extends BlockEntity {
 
     public float getAngle() {
         return angle;
+    }
+
+    public float getSpinSpeed() {
+        return spinSpeed;
+    }
+
+    public float getTargetSpeed() {
+        return targetSpeed;
     }
 
     public void setAngle(float angle) {

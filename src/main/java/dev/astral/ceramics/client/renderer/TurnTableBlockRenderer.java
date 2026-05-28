@@ -50,13 +50,11 @@ public class TurnTableBlockRenderer implements BlockEntityRenderer<TurnTableBloc
 
         matrices.push();
 
-        if (entity.isSpinny())
-            entity.setAngle(entity.getAngle() + tickDelta * 8);
-
         VertexConsumer vertexConsumer = SIGMA.getVertexConsumer(vertexConsumers, RenderLayer::getEntityTranslucent);
 
         matrices.translate(0.5f, -0.25f, 0.5f);
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(entity.getAngle()));
+        float angle = entity.getAngle() + entity.getSpinSpeed() * tickDelta;
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(angle));
         bone.render(matrices, vertexConsumer, light, overlay);
 
         matrices.translate(0, 1 + (8 / 16f), 0);
@@ -85,8 +83,8 @@ public class TurnTableBlockRenderer implements BlockEntityRenderer<TurnTableBloc
         final MinecraftClient minecraft = MinecraftClient.getInstance();
 
         if (minecraft.crosshairTarget instanceof final BlockHitResult hitResult && hitResult.getBlockPos().equals(entity.getPos())) {
-            renderBlockOutline(entity, null, matrices, vertexConsumers, entity.getAngle());
-            renderBlockOutline(entity, block, matrices, vertexConsumers, entity.getAngle());
+            renderBlockOutline(entity, null, matrices, vertexConsumers, angle);
+            renderBlockOutline(entity, block, matrices, vertexConsumers, angle);
         }
     }
 
