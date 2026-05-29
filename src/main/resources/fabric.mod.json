@@ -18,6 +18,9 @@
     ],
     "main": [
       "dev.astral.ceramics.Ceramics"
+    ],
+    "jei_mod_plugin": [
+      "dev.astral.ceramics.client.jei.CeramicsJEI"
     ]
   },
   "mixins": [

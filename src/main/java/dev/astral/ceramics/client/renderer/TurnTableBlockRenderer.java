@@ -25,6 +25,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.world.GameMode;
 import org.jetbrains.annotations.Nullable;
 
 public class TurnTableBlockRenderer implements BlockEntityRenderer<TurnTableBlockEntity> {
@@ -82,7 +83,7 @@ public class TurnTableBlockRenderer implements BlockEntityRenderer<TurnTableBloc
 
         final MinecraftClient minecraft = MinecraftClient.getInstance();
 
-        if (minecraft.crosshairTarget instanceof final BlockHitResult hitResult && hitResult.getBlockPos().equals(entity.getPos())) {
+        if (minecraft.crosshairTarget instanceof final BlockHitResult hitResult && hitResult.getBlockPos().equals(entity.getPos()) && minecraft.player.canModifyBlocks()) {
             renderBlockOutline(entity, null, matrices, vertexConsumers, angle);
             renderBlockOutline(entity, block, matrices, vertexConsumers, angle);
         }
