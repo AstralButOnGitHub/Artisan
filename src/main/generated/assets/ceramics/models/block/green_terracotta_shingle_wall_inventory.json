@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "ceramics:block/green_terracotta_shingles"
+  }
+}

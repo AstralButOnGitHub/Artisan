@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "ceramics:block/dark_gray_terracotta_shingles"
+  }
+}

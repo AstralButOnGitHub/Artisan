@@ -8,19 +8,27 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.loot.context.LootContextParameterSet;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public class TurnTableBlock extends BlockWithEntity {
     private static final VoxelShape SHAPE = Block.createCuboidShape(0, 0, 0, 16, 8, 16);
@@ -31,24 +39,85 @@ public class TurnTableBlock extends BlockWithEntity {
     }
 
     @Override
-    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        TurnTableBlockEntity be = (TurnTableBlockEntity) world.getBlockEntity(pos);
-        assert be != null;
+    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
+        super.randomDisplayTick(state, world, pos, random);
+    }
 
-        if (stack.isEmpty()) {
-            if (player.isSneaking()) {
-                be.setSpinny(!be.isSpinny());
-            } else {
-                if (be.getPotState() != TurnTablePotState.EMPTY) {
-                    be.setPotState(TurnTablePotState.EMPTY);
-                    world.setBlockState(pos.up(), CBlocks.SMALL_POTS.get(5).getDefaultState());
+    @Override
+    public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+        return super.onBreak(world, pos, state, player);
+    }
+
+    @Override
+    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (!(world.getBlockEntity(pos) instanceof TurnTableBlockEntity be)) {
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+
+        if (stack.isEmpty() && player.isSneaking()) {
+            be.setSpinny(!be.isSpinny());
+            return ItemActionResult.success(world.isClient);
+        }
+
+        if ((stack.isEmpty() || stack.isOf(Items.CLAY_BALL)) && be.getPotState() != TurnTablePotState.EMPTY) {
+            TurnTablePotState[] states = TurnTablePotState.values();
+            int nextIndex = (be.getPotState().ordinal() % (states.length - 1)) + 1;
+            be.setPotState(states[nextIndex]);
+            world.playSound(player, pos, SoundEvents.BLOCK_MUD_PLACE, SoundCategory.PLAYERS);
+            return ItemActionResult.success(world.isClient);
+        }
+
+        if (stack.isOf(Items.CLAY_BALL) && be.getPotState() == TurnTablePotState.EMPTY) {
+            be.setPotState(TurnTablePotState.SMALL);
+            stack.decrement(1);
+            world.playSound(player, pos, SoundEvents.BLOCK_MUD_PLACE, SoundCategory.PLAYERS);
+            return ItemActionResult.success(world.isClient);
+        }
+
+        if (stack.isOf(CBlocks.SMALL_POTS.getLast().asItem()) && be.getPotState() == TurnTablePotState.EMPTY) {
+            be.setPotState(TurnTablePotState.SMALL);
+            stack.decrement(1);
+            world.playSound(player, pos, SoundEvents.BLOCK_MUD_PLACE, SoundCategory.PLAYERS);
+            return ItemActionResult.success(world.isClient);
+        }
+        if (stack.isOf(CBlocks.TALL_POTS.getLast().asItem()) && be.getPotState() == TurnTablePotState.EMPTY) {
+            be.setPotState(TurnTablePotState.TALL);
+            stack.decrement(1);
+            world.playSound(player, pos, SoundEvents.BLOCK_MUD_PLACE, SoundCategory.PLAYERS);
+            return ItemActionResult.success(world.isClient);
+        }
+        if (stack.isOf(CBlocks.WIDE_POTS.getLast().asItem()) && be.getPotState() == TurnTablePotState.EMPTY) {
+            be.setPotState(TurnTablePotState.WIDE);
+            stack.decrement(1);
+            world.playSound(player, pos, SoundEvents.BLOCK_MUD_PLACE, SoundCategory.PLAYERS);
+            return ItemActionResult.success(world.isClient);
+        }
+
+        if (stack.isOf(Items.STRING) && be.getPotState() != TurnTablePotState.EMPTY) {
+            world.playSound(player, pos, SoundEvents.ENTITY_ARMADILLO_SCUTE_DROP, SoundCategory.PLAYERS);
+
+            if (!world.isClient) {
+                Block block = switch (be.getPotState()) {
+                    case EMPTY, SMALL -> CBlocks.SMALL_POTS.getLast();
+                    case TALL -> CBlocks.TALL_POTS.getLast();
+                    case WIDE -> CBlocks.WIDE_POTS.getLast();
+                };
+                ItemStack itemStack = block.asItem().getDefaultStack();
+
+                if (!itemStack.isEmpty()) {
+                    Vec3d vec3d = Vec3d.add(pos, 0.5F, 1.01, 0.5F).addRandom(world.random, 0.7F);
+                    ItemStack itemStack2 = itemStack.copy();
+                    ItemEntity itemEntity = new ItemEntity(world, vec3d.getX(), vec3d.getY(), vec3d.getZ(), itemStack2);
+                    itemEntity.setToDefaultPickupDelay();
+                    world.spawnEntity(itemEntity);
                 }
             }
-        } else if(stack.isOf(Items.CLAY_BALL)) {
-            int nextIndex = (be.getPotState().ordinal() % (TurnTablePotState.values().length - 1)) + 1;
-            be.setPotState(TurnTablePotState.values()[nextIndex]);
+            be.setPotState(TurnTablePotState.EMPTY);
+
+            return ItemActionResult.success(world.isClient);
         }
-        return ItemActionResult.success(true);
+
+        return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {

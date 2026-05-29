@@ -1,11 +1,14 @@
 package dev.astral.ceramics.client.datagen;
 
 import dev.astral.ceramics.Ceramics;
+import dev.astral.ceramics.content.init.CBlocks;
 import dev.astral.ceramics.util.PotColor;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.data.server.recipe.RecipeExporter;
+import net.minecraft.data.server.recipe.ShapedRecipeJsonBuilder;
 import net.minecraft.data.server.recipe.StonecuttingRecipeJsonBuilder;
 import net.minecraft.item.Items;
 import net.minecraft.recipe.Ingredient;
@@ -24,14 +27,13 @@ public class ModRecipeGenerator extends FabricRecipeProvider {
 
     @Override
     public void generate(RecipeExporter exporter) {
-        StonecuttingRecipeJsonBuilder.createStonecutting(
-                        Ingredient.ofItems(Items.ANDESITE),
-                        RecipeCategory.BUILDING_BLOCKS,
-                        Items.ANDESITE_SLAB,
-                        2
-                )
-                .criterion(hasItem(Items.ANDESITE), conditionsFromItem(Items.ANDESITE))
-                .offerTo(exporter, Identifier.of(Ceramics.MOD_ID, "andesite_slab_from_andesite_stonecutting"));
+        ShapedRecipeJsonBuilder.create(RecipeCategory.MISC, TURNTABLE)
+                .pattern("DD")
+                .pattern("SS")
+                .input('D', Blocks.POLISHED_DIORITE_SLAB)
+                .input('S', Blocks.SPRUCE_PLANKS)
+                .criterion(hasItem(Blocks.SPRUCE_PLANKS), conditionsFromItem(Blocks.SPRUCE_PLANKS))
+                .offerTo(exporter);
 
         for (PotColor color : PotColor.values()) {
             if (color == PotColor.CLAY) continue;

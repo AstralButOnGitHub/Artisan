@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "ceramics:block/yellow_terracotta_shingles",
+    "side": "ceramics:block/yellow_terracotta_shingles",
+    "top": "ceramics:block/yellow_terracotta_shingles"
+  }
+}

@@ -20,7 +20,7 @@ public class ModLangGenerator extends FabricLanguageProvider {
     public void generateTranslations(RegistryWrapper.WrapperLookup registryLookup, TranslationBuilder translationBuilder) {
         translationBuilder.add("itemgroup.ceramics", "Ceramics");
 
-        translationBuilder.add(CBlocks.TURNTABLE, "Turntable");
+        translationBuilder.add(CBlocks.TURNTABLE, "Turn Table");
 
         addDyedPotTranslations(translationBuilder, CBlocks.SMALL_POTS, "Small %s Pot");
         addDyedPotTranslations(translationBuilder, CBlocks.TALL_POTS, "Tall %s Pot");

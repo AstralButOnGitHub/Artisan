@@ -20,13 +20,21 @@ public class CItemGroups {
                     .displayName(Text.translatable("itemgroup." + MOD_ID))
                     .entries((displayContext, entries) -> {
                         entries.add(CBlocks.TURNTABLE);
+
+                        entries.add(CBlocks.SMALL_POTS.getLast());
+                        entries.add(CBlocks.TALL_POTS.getLast());
+                        entries.add(CBlocks.WIDE_POTS.getLast());
+
+                        for (int i = 0; i < CBlocks.SMALL_POTS.size() - 1; i++) {
+                            entries.add(CBlocks.SMALL_POTS.get(i));
+                            entries.add(CBlocks.TALL_POTS.get(i));
+                            entries.add(CBlocks.WIDE_POTS.get(i));
+                        }
+
                         CBlocks.TERRACOTTA_SHINGLES.forEach(entries::add);
                         CBlocks.TERRACOTTA_SHINGLE_STAIRS.forEach(entries::add);
                         CBlocks.TERRACOTTA_SHINGLE_SLABS.forEach(entries::add);
                         CBlocks.TERRACOTTA_SHINGLE_WALL.forEach(entries::add);
-                        CBlocks.SMALL_POTS.forEach(entries::add);
-                        CBlocks.TALL_POTS.forEach(entries::add);
-                        CBlocks.WIDE_POTS.forEach(entries::add);
                     })
                     .build()
     );

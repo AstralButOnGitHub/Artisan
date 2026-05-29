@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "ceramics:block/black_terracotta_shingle_slab"
+    },
+    "type=double": {
+      "model": "ceramics:block/black_terracotta_shingles"
+    },
+    "type=top": {
+      "model": "ceramics:block/black_terracotta_shingle_slab_top"
+    }
+  }
+}

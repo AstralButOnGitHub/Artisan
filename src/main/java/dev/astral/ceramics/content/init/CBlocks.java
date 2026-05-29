@@ -35,7 +35,7 @@ public class CBlocks {
             try {
                 block = blockClass.getConstructor(AbstractBlock.Settings.class, PotColor.class).newInstance(
                         AbstractBlock.Settings.copy(Blocks.DECORATED_POT)
-                                .sounds(bitchAssDyeColor != PotColor.CLAY ? BlockSoundGroup.DECORATED_POT : BlockSoundGroup.PACKED_MUD)
+                                .sounds(bitchAssDyeColor != PotColor.CLAY ? BlockSoundGroup.DECORATED_POT_SHATTER : BlockSoundGroup.PACKED_MUD)
                                 .mapColor(bitchAssDyeColor.getmapColor()),
                         bitchAssDyeColor
                 );
@@ -64,7 +64,7 @@ public class CBlocks {
             if (bitchAssDyeColor == PotColor.CLAY) continue;
 
             AbstractBlock.Settings settings = AbstractBlock.Settings.copy(Blocks.TERRACOTTA)
-                    .sounds(BlockSoundGroup.DECORATED_POT_SHATTER)
+                    .sounds(BlockSoundGroup.DECORATED_POT)
                     .mapColor(bitchAssDyeColor.getmapColor());
 
             Block block = blockFactory.apply(settings);

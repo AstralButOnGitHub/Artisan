@@ -25,9 +25,7 @@ public class TurnTableBlockEntity extends BlockEntity {
     }
 
     public void tick() {
-        float maxSpeed = 8.0f;
-
-        targetSpeed = isSpinny() ? maxSpeed : 0f;
+        targetSpeed = isSpinny() ? 8 : 0f;
 
         float accel = 0.1f;
 
