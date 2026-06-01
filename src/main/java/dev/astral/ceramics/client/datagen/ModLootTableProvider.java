@@ -32,7 +32,7 @@ public class ModLootTableProvider extends FabricBlockLootTableProvider {
         int index = 0;
 
         for (PotColor color : PotColor.values()) {
-            if (!canClayExist) continue;
+            if (!canClayExist && color == PotColor.CLAY) continue;
             Block block = blocks.get(index++);
 
             addDrop(block);

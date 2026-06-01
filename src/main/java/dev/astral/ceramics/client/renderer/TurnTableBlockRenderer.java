@@ -83,7 +83,7 @@ public class TurnTableBlockRenderer implements BlockEntityRenderer<TurnTableBloc
 
         final MinecraftClient minecraft = MinecraftClient.getInstance();
 
-        if (minecraft.crosshairTarget instanceof final BlockHitResult hitResult && hitResult.getBlockPos().equals(entity.getPos()) && minecraft.player.canModifyBlocks()) {
+        if (minecraft.crosshairTarget instanceof final BlockHitResult hitResult && hitResult.getBlockPos().equals(entity.getPos()) && minecraft.player.canModifyBlocks() && !minecraft.options.hudHidden) {
             renderBlockOutline(entity, null, matrices, vertexConsumers, angle);
             renderBlockOutline(entity, block, matrices, vertexConsumers, angle);
         }

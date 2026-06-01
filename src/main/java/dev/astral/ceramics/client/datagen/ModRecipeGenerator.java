@@ -35,6 +35,22 @@ public class ModRecipeGenerator extends FabricRecipeProvider {
                 .criterion(hasItem(Blocks.SPRUCE_PLANKS), conditionsFromItem(Blocks.SPRUCE_PLANKS))
                 .offerTo(exporter);
 
+        ShapedRecipeJsonBuilder.create(RecipeCategory.MISC, Items.CLAY_BALL)
+                .pattern("D")
+                .input('D', SMALL_POTS.getLast())
+                .criterion(hasItem(SMALL_POTS.getLast()), conditionsFromItem(TALL_POTS.getLast()))
+                .offerTo(exporter, "clay_ball_from_small_pot");
+        ShapedRecipeJsonBuilder.create(RecipeCategory.MISC, Items.CLAY_BALL)
+                .pattern("D")
+                .input('D', TALL_POTS.getLast())
+                .criterion(hasItem(TALL_POTS.getLast()), conditionsFromItem(TALL_POTS.getLast()))
+                .offerTo(exporter, "clay_ball_from_tall_pot");
+        ShapedRecipeJsonBuilder.create(RecipeCategory.MISC, Items.CLAY_BALL)
+                .pattern("D")
+                .input('D', WIDE_POTS.getLast())
+                .criterion(hasItem(WIDE_POTS.getLast()), conditionsFromItem(WIDE_POTS.getLast()))
+                .offerTo(exporter, "clay_ball_from_wide_pot");
+
         for (PotColor color : PotColor.values()) {
             if (color == PotColor.CLAY) continue;
 
