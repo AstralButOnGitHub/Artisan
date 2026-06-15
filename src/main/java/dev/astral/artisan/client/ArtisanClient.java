@@ -1,0 +1,57 @@
+package dev.astral.artisan.client;
+
+import dev.astral.artisan.client.renderer.AModelLayer;
+import dev.astral.artisan.client.renderer.BlackBoardBlockEntityRenderer;
+import dev.astral.artisan.client.renderer.TurnTableBlockRenderer;
+import dev.astral.artisan.content.blocks.turntable.TurnTableBlockEntity;
+import dev.astral.artisan.content.init.ABlockEntities;
+import dev.astral.artisan.content.init.ABlocks;
+import dev.astral.artisan.content.init.AEntities;
+import dev.astral.artisan.content.entity.ClayGolemModel;
+import dev.astral.artisan.content.entity.ClayGolemRenderer;
+import dev.astral.artisan.content.init.AItems;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.DyedColorComponent;
+import net.minecraft.util.math.Vec3d;
+
+public class ArtisanClient implements ClientModInitializer {
+
+    @Override
+    public void onInitializeClient() {
+        AModelLayer.init();
+        EntityModelLayerRegistry.registerModelLayer(ClayGolemModel.CLAY_GOLEM, ClayGolemModel::getTexturedModelData);
+        EntityRendererRegistry.register(AEntities.CLAY_GOLEM, ClayGolemRenderer::new);
+
+        BlockEntityRendererFactories.register(ABlockEntities.TURNTABLE_BE, TurnTableBlockRenderer::new);
+        BlockEntityRendererFactories.register(ABlockEntities.BLACKBOARD_BE, BlackBoardBlockEntityRenderer::new);
+        BlockRenderLayerMap.INSTANCE.putBlock(ABlocks.BLACKBOARD, RenderLayer.getCutout());
+        ColorProviderRegistry.ITEM.register((stack, tintIndex) -> {
+            DyedColorComponent type = stack.get(DataComponentTypes.DYED_COLOR);
+            if (type == null) {
+                return 0xFFFFFFFF;
+            }
+            return type.getColor(stack, -1);
+        }, AItems.CHALK);
+
+        WorldRenderEvents.AFTER_SETUP.register(context -> {
+            MinecraftClient client = MinecraftClient.getInstance();
+            Vec3d cameraPos = context.camera().getPos();
+            MatrixStack matrices = context.matrixStack();
+
+            if (client.world.getBlockEntity(client.player.getSteppingPos()) instanceof TurnTableBlockEntity turnTableBlockEntity) {
+                client.player.setYaw(context.camera().getYaw());
+            }
+
+        });
+    }
+}

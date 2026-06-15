@@ -11,7 +11,7 @@ base {
 }
 
 loom {
-    accessWidenerPath = file("src/main/resources/ceramics.accesswidener")
+    accessWidenerPath = file("src/main/resources/artisan.accesswidener")
 }
 
 fabricApi {
@@ -29,6 +29,8 @@ repositories {
         name = "ModMaven"
         url = "https://modmaven.dev"
     }
+    maven { url "https://maven.shedaniel.me/" }
+    maven { url "https://maven.terraformersmc.com/releases/" }
 }
 
 dependencies {
@@ -40,6 +42,10 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
     modImplementation("mezz.jei:jei-${project.minecraft_version}-fabric:${jei_version}")
+
+    modImplementation("com.terraformersmc:modmenu:${project.modmenu_version}")
+
+    modImplementation("me.shedaniel.cloth:cloth-config-fabric:15.0.140")
 }
 
 processResources {

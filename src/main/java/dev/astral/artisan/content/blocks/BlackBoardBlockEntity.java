@@ -1,0 +1,90 @@
+package dev.astral.artisan.content.blocks;
+
+import dev.astral.artisan.content.init.ABlockEntities;
+import dev.astral.artisan.content.init.ABlocks;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.nbt.NbtByteArray;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.util.math.BlockPos;
+
+public class BlackBoardBlockEntity extends BlockEntity {
+    private final byte[] pixels = new byte[16 * 16 * 3];
+
+    public BlackBoardBlockEntity(BlockPos pos, BlockState state) {
+        super(ABlockEntities.BLACKBOARD_BE, pos, state);
+    }
+
+    public void setPixel(int x, int y, byte r, byte g, byte b) {
+        int idx = (y * 16 + x) * 3;
+        pixels[idx] = r;
+        pixels[idx + 1] = g;
+        pixels[idx + 2] = b;
+
+        markDirty();
+        if (world != null && !world.isClient) {
+            world.updateListeners(getPos(), getCachedState(), getCachedState(), 3);
+        }
+    }
+
+    public byte getRed(int gridX, int gridY) {
+        int idx = (gridY * 16 + gridX) * 3;
+        return pixels[idx];
+    }
+
+    public byte getGreen(int gridX, int gridY) {
+        int idx = (gridY * 16 + gridX) * 3;
+        return pixels[idx + 1];
+    }
+
+    public byte getBlue(int gridX, int gridY) {
+        int idx = (gridY * 16 + gridX) * 3;
+        return pixels[idx + 2];
+    }
+
+    public void fill(byte r, byte g, byte b) {
+        for (int i = 0; i < 256; i++) {
+            int idx = i * 3;
+            pixels[idx] = r;
+            pixels[idx + 1] = g;
+            pixels[idx + 2] = b;
+        }
+        markDirty();
+        if (world != null && !world.isClient) {
+            world.updateListeners(getPos(), getCachedState(), getCachedState(), 3);
+        }
+    }
+
+    public byte[] getPixels() {
+        return pixels;
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.writeNbt(nbt, registries);
+        nbt.put("Pixels", new NbtByteArray(pixels));
+    }
+
+    @Override
+    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.readNbt(nbt, registries);
+        if (nbt.contains("Pixels")) {
+            byte[] data = nbt.getByteArray("Pixels");
+            if (data.length == pixels.length) {
+                System.arraycopy(data, 0, pixels, 0, pixels.length);
+            }
+        }
+    }
+
+    @Override
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registryLookup) {
+        return createNbt(registryLookup);
+    }
+
+    @Override
+    public BlockEntityUpdateS2CPacket toUpdatePacket() {
+        return BlockEntityUpdateS2CPacket.create(this);
+    }
+}

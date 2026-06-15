@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.astral.artisan.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "accessor.BlockAccessor",
+    "CampfireBlockEntityMixin"
+  ],
+  "client": [
+    "MinecraftClientMixin",
+    "accessor.SpriteContentsAccessor",
+    "accessor.WorldRendererAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab",
-  "textures": {
-    "bottom": "ceramics:block/green_terracotta_shingles",
-    "side": "ceramics:block/green_terracotta_shingles",
-    "top": "ceramics:block/green_terracotta_shingles"
-  }
-}

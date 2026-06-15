@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/inner_stairs",
-  "textures": {
-    "bottom": "ceramics:block/magenta_terracotta_shingles",
-    "side": "ceramics:block/magenta_terracotta_shingles",
-    "top": "ceramics:block/magenta_terracotta_shingles"
-  }
-}

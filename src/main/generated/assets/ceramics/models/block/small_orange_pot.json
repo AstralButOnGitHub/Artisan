@@ -1,7 +1,0 @@
-{
-  "parent": "ceramics:block/template_small_pot",
-  "textures": {
-    "all": "ceramics:block/small_orange_pot",
-    "particle": "ceramics:block/small_orange_pot"
-  }
-}

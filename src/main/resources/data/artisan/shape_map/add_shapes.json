@@ -1,0 +1,56 @@
+{
+  "priority": 500,
+  "add": {
+    "artisan:small_brown_pot": [
+      "artisan:small_red_pot",
+      "artisan:small_orange_pot",
+      "artisan:small_yellow_pot",
+      "artisan:small_lime_pot",
+      "artisan:small_green_pot",
+      "artisan:small_cyan_pot",
+      "artisan:small_light_blue_pot",
+      "artisan:small_blue_pot",
+      "artisan:small_purple_pot",
+      "artisan:small_magenta_pot",
+      "artisan:small_pink_pot",
+      "artisan:small_white_pot",
+      "artisan:small_light_gray_pot",
+      "artisan:small_dark_gray_pot",
+      "artisan:small_black_pot"
+    ],
+    "artisan:tall_brown_pot": [
+      "artisan:tall_red_pot",
+      "artisan:tall_orange_pot",
+      "artisan:tall_yellow_pot",
+      "artisan:tall_lime_pot",
+      "artisan:tall_green_pot",
+      "artisan:tall_cyan_pot",
+      "artisan:tall_light_blue_pot",
+      "artisan:tall_blue_pot",
+      "artisan:tall_purple_pot",
+      "artisan:tall_magenta_pot",
+      "artisan:tall_pink_pot",
+      "artisan:tall_white_pot",
+      "artisan:tall_light_gray_pot",
+      "artisan:tall_dark_gray_pot",
+      "artisan:tall_black_pot"
+    ],
+    "artisan:wide_brown_pot": [
+      "artisan:wide_red_pot",
+      "artisan:wide_orange_pot",
+      "artisan:wide_yellow_pot",
+      "artisan:wide_lime_pot",
+      "artisan:wide_green_pot",
+      "artisan:wide_cyan_pot",
+      "artisan:wide_light_blue_pot",
+      "artisan:wide_blue_pot",
+      "artisan:wide_purple_pot",
+      "artisan:wide_magenta_pot",
+      "artisan:wide_pink_pot",
+      "artisan:wide_white_pot",
+      "artisan:wide_light_gray_pot",
+      "artisan:wide_dark_gray_pot",
+      "artisan:wide_black_pot"
+    ]
+  }
+}

@@ -1,30 +1,33 @@
 {
   "schemaVersion": 1,
-  "id": "ceramics",
+  "id": "artisan",
   "version": "${version}",
-  "name": "Ceramics",
-  "description": "Adds new biomes and blocks to caves",
+  "name": "artisan",
+  "description": "Adds new decorational items and blocks",
   "authors": [],
   "contact": {},
   "license": "All-Rights-Reserved",
-  "icon": "assets/ceramics/icon.png",
+  "icon": "assets/artisan/icon.png",
   "environment": "*",
   "entrypoints": {
     "fabric-datagen": [
-      "dev.astral.ceramics.client.CeramicsDataGenerator"
+      "dev.astral.artisan.client.ArtisanDataGenerator"
     ],
     "client": [
-      "dev.astral.ceramics.client.CeramicsClient"
+      "dev.astral.artisan.client.ArtisanClient"
     ],
     "main": [
-      "dev.astral.ceramics.Ceramics"
+      "dev.astral.artisan.Artisan"
     ],
     "jei_mod_plugin": [
-      "dev.astral.ceramics.client.jei.CeramicsJEI"
+      "dev.astral.artisan.client.jei.ArtisanJEI"
+    ],
+    "modmenu": [
+      "dev.astral.artisan.client.ArtisanModMenuIntegration"
     ]
   },
   "mixins": [
-    "ceramics.mixins.json"
+    "artisan.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${loader_version}",
