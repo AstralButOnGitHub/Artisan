@@ -8,6 +8,7 @@
     "accessor.BlockAccessor"
   ],
   "client": [
+    "JebChalkMixin",
     "MinecraftClientMixin",
     "accessor.SpriteContentsAccessor",
     "accessor.WorldRendererAccessor"
