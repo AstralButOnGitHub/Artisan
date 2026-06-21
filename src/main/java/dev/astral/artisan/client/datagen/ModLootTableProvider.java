@@ -18,6 +18,7 @@ public class ModLootTableProvider extends FabricBlockLootTableProvider {
     @Override
     public void generate() {
         addDrop(ABlocks.TURNTABLE);
+        addDrop(ABlocks.BLACKBOARD);
         addDyedLootTable(ABlocks.SMALL_POTS, true);
         addDyedLootTable(ABlocks.TALL_POTS, true);
         addDyedLootTable(ABlocks.WIDE_POTS, true);

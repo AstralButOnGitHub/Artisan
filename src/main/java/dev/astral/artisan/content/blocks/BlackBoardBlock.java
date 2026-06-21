@@ -285,7 +285,6 @@ public class BlackBoardBlock extends BlockWithEntity {
         if (hit.getSide() != state.get(FACING)) {
             if (state.get(FACING) == hit.getSide().getOpposite() && player.isSneaking() && player.getMainHandStack().isEmpty()) {
                 world.setBlockState(pos, state.with(FLUSH, !state.get(FLUSH)));
-                world.setBlockState(pos, state);
                 return ActionResult.SUCCESS;
             }
             return ActionResult.PASS;

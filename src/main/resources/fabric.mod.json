@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "artisan",
   "version": "${version}",
-  "name": "artisan",
+  "name": "Artisan",
   "description": "Adds new decorational items and blocks",
   "authors": [],
   "contact": {},

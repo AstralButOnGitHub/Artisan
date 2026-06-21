@@ -1,2 +1,8 @@
 Copyright (c) 2026 Astral
 All rights reserved.
+
+
+IDEAS
+
+- Statues / Gargoyles
+- Invisible Item frames

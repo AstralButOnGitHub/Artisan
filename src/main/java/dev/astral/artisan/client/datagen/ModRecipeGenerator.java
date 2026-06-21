@@ -17,6 +17,7 @@ import net.minecraft.registry.RegistryWrapper;
 import java.util.concurrent.CompletableFuture;
 
 import static dev.astral.artisan.content.init.ABlocks.*;
+import static dev.astral.artisan.content.init.AItems.*;
 
 public class ModRecipeGenerator extends FabricRecipeProvider {
 
@@ -32,6 +33,29 @@ public class ModRecipeGenerator extends FabricRecipeProvider {
                 .input('D', Blocks.POLISHED_DIORITE_SLAB)
                 .input('S', Blocks.SPRUCE_PLANKS)
                 .criterion(hasItem(Blocks.SPRUCE_PLANKS), conditionsFromItem(Blocks.SPRUCE_PLANKS))
+                .offerTo(exporter);
+        ShapedRecipeJsonBuilder.create(RecipeCategory.MISC, BLACKBOARD.asItem(), 4)
+                .pattern("SB")
+                .pattern("SB")
+                .input('B', Blocks.BLACK_CONCRETE)
+                .input('S', Blocks.SPRUCE_PLANKS)
+                .criterion(hasItem(Blocks.SPRUCE_PLANKS), conditionsFromItem(Blocks.SPRUCE_PLANKS))
+                .offerTo(exporter);
+
+        ShapedRecipeJsonBuilder.create(RecipeCategory.MISC, PALETTE)
+                .pattern("RGB")
+                .pattern("CMY")
+                .pattern("W#K")
+                .input('R', Items.RED_DYE)
+                .input('G', Items.GREEN_DYE)
+                .input('B', Items.BLUE_DYE)
+                .input('C', Items.CYAN_DYE)
+                .input('M', Items.MAGENTA_DYE)
+                .input('Y', Items.YELLOW_DYE)
+                .input('W', Items.WHITE_DYE)
+                .input('#', Items.OAK_SLAB)
+                .input('K', Items.BLACK_DYE)
+                .criterion(hasItem(Items.OAK_SLAB), conditionsFromItem(Items.OAK_SLAB))
                 .offerTo(exporter);
 
         ShapedRecipeJsonBuilder.create(RecipeCategory.MISC, Items.CLAY_BALL)

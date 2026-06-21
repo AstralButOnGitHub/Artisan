@@ -32,6 +32,8 @@ public abstract class PotBlock extends Block {
     @Override
     protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (stack.getItem() instanceof DyeItem dyeItem && getPotColor() != PotColor.CLAY) {
+            if (dyeItem.getColor() == null) return ItemActionResult.FAIL;
+
             convertToColored(PotColor.fromVanillaColor(dyeItem.getColor()), state, world, pos);
             world.playSound(player, pos, SoundEvents.ITEM_DYE_USE, SoundCategory.PLAYERS);
             return ItemActionResult.success(true);

@@ -1,6 +1,7 @@
 package dev.astral.artisan.client.datagen;
 
 import dev.astral.artisan.content.init.ABlocks;
+import dev.astral.artisan.content.init.AItems;
 import dev.astral.artisan.util.PotColor;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
@@ -19,8 +20,11 @@ public class ModLangGenerator extends FabricLanguageProvider {
     @Override
     public void generateTranslations(RegistryWrapper.WrapperLookup registryLookup, TranslationBuilder translationBuilder) {
         translationBuilder.add("itemgroup.artisan", "Artisan");
+        translationBuilder.add("jei.artisan.pottery", "Pottery");
 
         translationBuilder.add(ABlocks.TURNTABLE, "Turn Table");
+        translationBuilder.add(ABlocks.BLACKBOARD, "Blackboard");
+        translationBuilder.add(AItems.CHALK, "Chalk");
 
         addDyedPotTranslations(translationBuilder, ABlocks.SMALL_POTS, "Small %s Pot");
         addDyedPotTranslations(translationBuilder, ABlocks.TALL_POTS, "Tall %s Pot");

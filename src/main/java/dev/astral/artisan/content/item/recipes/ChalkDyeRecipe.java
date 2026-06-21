@@ -1,4 +1,4 @@
-package dev.astral.artisan.content.misc;
+package dev.astral.artisan.content.item.recipes;
 
 import com.google.common.collect.Lists;
 import dev.astral.artisan.content.init.AItems;

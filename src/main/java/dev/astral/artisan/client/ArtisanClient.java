@@ -1,8 +1,10 @@
 package dev.astral.artisan.client;
 
+import dev.astral.artisan.Artisan;
 import dev.astral.artisan.client.renderer.AModelLayer;
 import dev.astral.artisan.client.renderer.BlackBoardBlockEntityRenderer;
 import dev.astral.artisan.client.renderer.TurnTableBlockRenderer;
+import dev.astral.artisan.client.screen.PaletteScreen;
 import dev.astral.artisan.content.blocks.turntable.TurnTableBlockEntity;
 import dev.astral.artisan.content.init.ABlockEntities;
 import dev.astral.artisan.content.init.ABlocks;
@@ -17,12 +19,15 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.DyedColorComponent;
 import net.minecraft.util.math.Vec3d;
+
+import java.awt.*;
 
 public class ArtisanClient implements ClientModInitializer {
 
@@ -31,6 +36,7 @@ public class ArtisanClient implements ClientModInitializer {
         AModelLayer.init();
         EntityModelLayerRegistry.registerModelLayer(ClayGolemModel.CLAY_GOLEM, ClayGolemModel::getTexturedModelData);
         EntityRendererRegistry.register(AEntities.CLAY_GOLEM, ClayGolemRenderer::new);
+        HandledScreens.register(Artisan.PALETTE_SCREEN_HANDLER, PaletteScreen::new);
 
         BlockEntityRendererFactories.register(ABlockEntities.TURNTABLE_BE, TurnTableBlockRenderer::new);
         BlockEntityRendererFactories.register(ABlockEntities.BLACKBOARD_BE, BlackBoardBlockEntityRenderer::new);

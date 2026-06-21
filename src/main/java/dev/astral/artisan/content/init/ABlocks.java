@@ -17,6 +17,7 @@ import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 
 import static dev.astral.artisan.Artisan.MOD_ID;
@@ -39,6 +40,37 @@ public class ABlocks {
     public static final List<Block> TERRACOTTA_BRICK_SLABS = registerDyedBlocks("%s_terracotta_brick_slab", SlabBlock::new);
     public static final List<Block> TERRACOTTA_BRICK_STAIRS = registerDyedBlocks("%s_terracotta_brick_stairs", settings -> new StairsBlock(Blocks.TERRACOTTA.getDefaultState(), settings));
     public static final List<Block> TERRACOTTA_BRICK_WALL = registerDyedBlocks("%s_terracotta_brick_wall", WallBlock::new);
+
+    public static final List<List<Block>> ALL_DYED_BLOCKS = List.of(
+            SMALL_POTS,
+            TALL_POTS,
+            WIDE_POTS,
+            TERRACOTTA_SHINGLES,
+            TERRACOTTA_SHINGLE_SLABS,
+            TERRACOTTA_SHINGLE_STAIRS,
+            TERRACOTTA_SHINGLE_WALL,
+            TERRACOTTA_BRICKS,
+            TERRACOTTA_BRICK_SLABS,
+            TERRACOTTA_BRICK_STAIRS,
+            TERRACOTTA_BRICK_WALL
+    );
+
+    public static Optional<Block> getDyedVariant(Block baseBlock, PotColor targetColor) {
+        List<Block> matchingList = ALL_DYED_BLOCKS.stream()
+                .filter(list -> list.contains(baseBlock))
+                .findFirst()
+                .orElse(null);
+
+        if (matchingList == null) {
+            return Optional.empty();
+        }
+
+        String targetColorName = targetColor.getName();
+        return matchingList.stream()
+                .filter(block -> Registries.BLOCK.getId(block).getPath().contains(targetColorName))
+                .findFirst();
+    }
+
 
     private static List<Block> registerDyedPotBlocks(String name, Class<? extends PotBlock> blockClass) {
         List<Block> dyedList = new ArrayList<>();

@@ -2,6 +2,7 @@ package dev.astral.artisan;
 
 import dev.astral.artisan.client.ArtisanConfig;
 import dev.astral.artisan.client.renderer.AModelLayer;
+import dev.astral.artisan.client.screen.PaletteScreenHandler;
 import dev.astral.artisan.content.blocks.BlackBoardBlockEntity;
 import dev.astral.artisan.content.init.*;
 import dev.astral.artisan.content.entity.ClayGolemEntity;
@@ -15,10 +16,16 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.DyedColorComponent;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.resource.featuretoggle.FeatureSet;
+import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.util.Identifier;
 
 public class Artisan implements ModInitializer {
     public static final String MOD_ID = "artisan";
+
+    public static final ScreenHandlerType<PaletteScreenHandler> PALETTE_SCREEN_HANDLER = new ScreenHandlerType<>(PaletteScreenHandler::new, FeatureSet.empty());
 
     @Override
     public void onInitialize() {
@@ -28,6 +35,7 @@ public class Artisan implements ModInitializer {
         AItemGroups.init();
         AEntities.init();
 
+        Registry.register(Registries.SCREEN_HANDLER, id("palette"), PALETTE_SCREEN_HANDLER);
         FabricDefaultAttributeRegistry.register(AEntities.CLAY_GOLEM, ClayGolemEntity.createAttributes());
 
         ArtisanConfig.load();

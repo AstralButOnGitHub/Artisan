@@ -20,6 +20,9 @@ public class AItemGroups {
                     .displayName(Text.translatable("itemgroup." + MOD_ID))
                     .entries((displayContext, entries) -> {
                         entries.add(ABlocks.TURNTABLE);
+                        entries.add(ABlocks.BLACKBOARD);
+                        entries.add(AItems.CHALK);
+                        entries.add(AItems.PALETTE);
 
                         entries.add(ABlocks.SMALL_POTS.getLast());
                         entries.add(ABlocks.TALL_POTS.getLast());

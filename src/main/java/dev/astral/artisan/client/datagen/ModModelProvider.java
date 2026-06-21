@@ -80,6 +80,7 @@ public class ModModelProvider extends FabricModelProvider {
                 )
         );
         itemModelGenerator.register(AItems.CHALK, Models.GENERATED);
+        itemModelGenerator.register(AItems.PALETTE, Models.GENERATED);
     }
 
     public void blackboardBlockstate(Block block, BlockStateModelGenerator gen) {

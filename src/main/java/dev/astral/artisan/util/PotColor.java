@@ -114,10 +114,10 @@ import net.minecraft.util.StringIdentifiable;
             case CYAN -> PotColor.CYAN;
             case PURPLE -> PotColor.PURPLE;
             case BLUE -> PotColor.BLUE;
-            case BROWN -> PotColor.BROWN;
             case GREEN -> PotColor.GREEN;
             case RED -> PotColor.RED;
             case BLACK -> PotColor.BLACK;
+            case null, default -> PotColor.BROWN;
         };
     }
 }
