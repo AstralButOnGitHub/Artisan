@@ -30,8 +30,6 @@ import java.util.List;
 public class MinecraftClientMixin {
     @Inject(method = "doItemPick", at = @At("HEAD"), cancellable = true)
     private void artisan$onPickBlock(CallbackInfo ci) {
-        if (!ArtisanConfig.colorPickerEnabled) return;
-
         MinecraftClient client = MinecraftClient.getInstance();
 
         if (client.player == null) return;
@@ -44,13 +42,25 @@ public class MinecraftClientMixin {
         BlockPos pos = hit.getBlockPos();
         BlockState state = client.world.getBlockState(pos);
 
-        if (!(state.getBlock() instanceof BlackBoardBlock)) return;
+        if (state.getBlock() instanceof BlackBoardBlock) {
+            int color = BlackBoardBlock.getLookedAtPixelColor();
 
-        int color = BlackBoardBlock.getLookedAtPixelColor();
-        if (color == 0) return;
+            if (color != 0) {
+                ClientPlayNetworking.send(new C2SUpdateChalk(color));
+                ci.cancel();
+            }
 
-        ClientPlayNetworking.send(new C2SUpdateChalk(color));
-        ci.cancel();
+            return;
+        }
+
+        if (!ArtisanConfig.colorPickerEnabled) return;
+
+        int color = sampleBlockTextureColor(client);
+
+        if (color != 0) {
+            ClientPlayNetworking.send(new C2SUpdateChalk(color));
+            ci.cancel();
+        }
     }
 
     @Unique
