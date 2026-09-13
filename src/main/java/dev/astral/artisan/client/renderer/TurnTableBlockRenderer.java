@@ -19,6 +19,7 @@ import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.RotationAxis;
@@ -77,9 +78,9 @@ public class TurnTableBlockRenderer implements BlockEntityRenderer<TurnTableBloc
         }
         matrices.pop();
 
-        final MinecraftClient minecraft = MinecraftClient.getInstance();
+        final MinecraftClient client = MinecraftClient.getInstance();
 
-        if (minecraft.crosshairTarget instanceof final BlockHitResult hitResult && hitResult.getBlockPos().equals(entity.getPos()) && minecraft.player.canModifyBlocks() && !minecraft.options.hudHidden) {
+        if (client.crosshairTarget instanceof final BlockHitResult hitResult && hitResult.getBlockPos().equals(entity.getPos()) && client.player.canModifyBlocks() && !client.options.hudHidden) {
             renderBlockOutline(entity, null, matrices, vertexConsumers, angle);
             renderBlockOutline(entity, block, matrices, vertexConsumers, angle);
         }

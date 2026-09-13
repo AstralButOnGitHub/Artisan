@@ -18,7 +18,16 @@ public class BlackBoardBlockEntity extends BlockEntity {
     }
 
     public void setPixel(int x, int y, byte r, byte g, byte b) {
+        if (x < 0 || x >= 16 || y < 0 || y >= 16) {
+            return;
+        }
+
         int idx = (y * 16 + x) * 3;
+
+        if (idx + 2 >= pixels.length) {
+            return;
+        }
+
         pixels[idx] = r;
         pixels[idx + 1] = g;
         pixels[idx + 2] = b;

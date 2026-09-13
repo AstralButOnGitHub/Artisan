@@ -8,6 +8,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.data.server.recipe.RecipeExporter;
 import net.minecraft.data.server.recipe.ShapedRecipeJsonBuilder;
+import net.minecraft.data.server.recipe.ShapelessRecipeJsonBuilder;
 import net.minecraft.data.server.recipe.StonecuttingRecipeJsonBuilder;
 import net.minecraft.item.Items;
 import net.minecraft.recipe.Ingredient;
@@ -41,20 +42,20 @@ public class ModRecipeGenerator extends FabricRecipeProvider {
                 .input('S', Blocks.SPRUCE_PLANKS)
                 .criterion(hasItem(Blocks.SPRUCE_PLANKS), conditionsFromItem(Blocks.SPRUCE_PLANKS))
                 .offerTo(exporter);
+        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, CHALK, 4)
+                .input(Items.GRAVEL)
+                .input(Items.WHITE_DYE)
+                .criterion(hasItem(Items.WHITE_DYE), conditionsFromItem(Items.WHITE_DYE))
+                .offerTo(exporter);
 
-        ShapedRecipeJsonBuilder.create(RecipeCategory.MISC, PALETTE)
-                .pattern("RGB")
-                .pattern("CMY")
-                .pattern("W#K")
-                .input('R', Items.RED_DYE)
-                .input('G', Items.GREEN_DYE)
-                .input('B', Items.BLUE_DYE)
-                .input('C', Items.CYAN_DYE)
-                .input('M', Items.MAGENTA_DYE)
-                .input('Y', Items.YELLOW_DYE)
-                .input('W', Items.WHITE_DYE)
-                .input('#', Items.OAK_SLAB)
-                .input('K', Items.BLACK_DYE)
+        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, PALETTE)
+                .input(Items.RED_DYE)
+                .input(Items.GREEN_DYE)
+                .input(Items.BLUE_DYE)
+                .input(Items.YELLOW_DYE)
+                .input(Items.WHITE_DYE)
+                .input(Items.OAK_SLAB)
+                .input(Items.BLACK_DYE)
                 .criterion(hasItem(Items.OAK_SLAB), conditionsFromItem(Items.OAK_SLAB))
                 .offerTo(exporter);
 

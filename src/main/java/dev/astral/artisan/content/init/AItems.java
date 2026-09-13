@@ -25,19 +25,7 @@ public class AItems {
                     new SpecialRecipeSerializer<>(ChalkDyeRecipe::new)
             );
 
-    public static final Item CHALK = registerItem("chalk", new Item(new Item.Settings().component(DataComponentTypes.DYED_COLOR, new DyedColorComponent(-1, true))) {
-        @Override
-        public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
-            if (world.isClient) return;
-
-            if (stack.getName().getString().equals("jeb_")) {
-                float hue = (world.getTime() % 100) / 100.0f;
-                int color = java.awt.Color.HSBtoRGB(hue, 1.0f, 1.0f) & 0xFFFFFF;
-
-                stack.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(color, true));
-            }
-        }
-    });
+    public static final Item CHALK = registerItem("chalk", new Item(new Item.Settings().component(DataComponentTypes.DYED_COLOR, new DyedColorComponent(-1, true))));
 
     public static final Item PALETTE = registerItem("palette", new PaletteItem(new Item.Settings()));
 

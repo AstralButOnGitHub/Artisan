@@ -25,15 +25,15 @@ public class ChalkDyeRecipe extends SpecialCraftingRecipe {
     public boolean matches(CraftingRecipeInput input, World world) {
         ItemStack clay = ItemStack.EMPTY;
         List<ItemStack> dyes = Lists.newArrayList();
-
+        boolean chalk_thingy = false;
         for (int i = 0; i < input.getSize(); i++) {
             ItemStack stack = input.getStackInSlot(i);
             if (stack.isEmpty()) continue;
+            if (stack.getItem() instanceof DyeItem) {
 
-            if (stack.isOf(Items.CLAY_BALL)) {
-                if (!clay.isEmpty()) return false;
-                clay = stack;
-            } else if (stack.getItem() instanceof DyeItem) {
+            }
+
+            if (stack.getItem() instanceof DyeItem) {
                 dyes.add(stack);
             } else {
                 return false;
@@ -52,10 +52,7 @@ public class ChalkDyeRecipe extends SpecialCraftingRecipe {
             ItemStack stack = input.getStackInSlot(i);
             if (stack.isEmpty()) continue;
 
-            if (stack.isOf(Items.CLAY_BALL)) {
-                if (!clay.isEmpty()) return ItemStack.EMPTY;
-                clay = stack.copy();
-            } else if (stack.getItem() instanceof DyeItem dye) {
+            if (stack.getItem() instanceof DyeItem dye) {
                 dyes.add(dye);
             } else {
                 return ItemStack.EMPTY;

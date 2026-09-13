@@ -243,6 +243,23 @@ public class BlackBoardBlock extends BlockWithEntity {
             return ItemActionResult.SUCCESS;
         }
 
+        if (stack.isOf(Items.WET_SPONGE)) {
+            BlockEntity be = world.getBlockEntity(pos);
+            if (be instanceof BlackBoardBlockEntity canvas) {
+                for (int x = -1; x < 2; x++) {
+                    for (int y = -1; y < 2; y++) {
+                        int[] pixel = getPixel(state, pos, hit.getPos());
+                        int gridX = pixel[0];
+                        int gridY = pixel[1];
+
+                        if (!(gridX + x > 16))
+                            canvas.setPixel(gridX + x, gridY + y, (byte) 0, (byte) 0, (byte) 0);
+                    }
+                }
+            }
+            return ItemActionResult.SUCCESS;
+        }
+
         if (!stack.isOf(AItems.CHALK)) {
             return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }

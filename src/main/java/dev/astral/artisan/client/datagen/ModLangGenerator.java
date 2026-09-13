@@ -25,6 +25,7 @@ public class ModLangGenerator extends FabricLanguageProvider {
         translationBuilder.add(ABlocks.TURNTABLE, "Turn Table");
         translationBuilder.add(ABlocks.BLACKBOARD, "Blackboard");
         translationBuilder.add(AItems.CHALK, "Chalk");
+        translationBuilder.add(AItems.PALETTE, "Palette");
 
         addDyedPotTranslations(translationBuilder, ABlocks.SMALL_POTS, "Small %s Pot");
         addDyedPotTranslations(translationBuilder, ABlocks.TALL_POTS, "Tall %s Pot");

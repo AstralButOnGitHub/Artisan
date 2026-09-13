@@ -10,55 +10,83 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.DyeItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.entry.RegistryEntryList;
+import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.util.DyeColor;
+import net.minecraft.util.Identifier;
 
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 public class PaletteScreenHandler extends ScreenHandler {
     private final Inventory inventory;
-    private int selectedDye;
+    private final Map<Integer, Integer> selectedDyes = new HashMap<>();
+    private boolean overwriteEnabled = true;
+
+    public Map<Integer, Integer> getActiveDyes() {
+        return Collections.unmodifiableMap(selectedDyes);
+    }
 
     public PaletteScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory) {
         super(Artisan.PALETTE_SCREEN_HANDLER, syncId);
         this.inventory = inventory;
 
-        this.addSlot(new Slot(inventory, 0, 61, 33 + 43) {
+        this.addSlot(new Slot(inventory, 0, 61, 33 + 43 - 9) {
             @Override
-            public boolean canInsert(ItemStack stack) {
-                return !stack.isOf(AItems.PALETTE);
+            public ItemStack insertStack(ItemStack stack, int count) {
+                onContentChanged(this.inventory);
+                return super.insertStack(stack, count);
+            }
+
+            @Override
+            public void onTakeItem(PlayerEntity player, ItemStack stack) {
+                inventory.removeStack(1);
+                inventory.markDirty();
+                super.onTakeItem(player, stack);
             }
         });
-        this.addSlot(new Slot(inventory, 1, 61 + 38, 33 + 43) {
+        this.addSlot(new Slot(inventory, 1, 61 + 38, 33 + 43 - 9) {
             @Override
             public boolean canInsert(ItemStack stack) {
                 return false;
             }
 
             @Override
-            protected void onTake(int amount) {
-                inventory.setStack(0, ItemStack.EMPTY);
+            public void onTakeItem(PlayerEntity player, ItemStack stack) {
+                inventory.removeStack(0);
+                inventory.markDirty();
+                super.onTakeItem(player, stack);
             }
         });
 
         for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 66 + 42));
+            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 66 + 42) {
+                @Override
+                public boolean canTakeItems(PlayerEntity playerEntity) {
+                    return !this.getStack().isOf(AItems.PALETTE);
+                }
+            });
         }
 
-        for (int i = 0; i < 24; ++i) {
+        for (int i = 0; i < 16; ++i) {
             int col = i % 8;
             int row = i / 8;
 
-            this.addSlot(new Slot(inventory, i + 2, 8 + col * 18, row * 18 + 8) {
+            this.addSlot(new Slot(inventory, i + 2, 17 + col * 18, row * 18 + 8) {
                 @Override
                 public boolean canInsert(ItemStack stack) {
                     return false;
@@ -92,33 +120,70 @@ public class PaletteScreenHandler extends ScreenHandler {
         super.onContentChanged(inventory);
 
         ItemStack inputStack = inventory.getStack(0);
-        ItemStack outputSlot = inventory.getStack(1);
+
+        boolean hasAColorInName = false;
+        String stackId = Registries.ITEM.getId(inputStack.getItem()).getPath();
+        for (DyeColor color : DyeColor.values()) {
+            String colorName = color.getName();
+
+            if (stackId.contains(colorName)) {
+                hasAColorInName = true;
+                break;
+            }
+        }
 
         if (inputStack.isEmpty()) {
-            if (!outputSlot.isEmpty()) {
-                inventory.setStack(1, ItemStack.EMPTY);
-            }
+            inventory.setStack(1, ItemStack.EMPTY);
             return;
         }
 
-        ItemStack result = inputStack.copy();
-        result.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(selectedDye, true));
+        int blendedRgb = getBlendedColor();
+        DyeColor targetColor = getNearestDyeColor(blendedRgb);
+        ItemStack result = getTargetItemStack(inputStack, targetColor).copy();
+
+        if (result.contains(DataComponentTypes.DYED_COLOR) || result.isIn(ItemTags.DYEABLE)) {
+            if (overwriteEnabled || !result.contains(DataComponentTypes.DYED_COLOR)) {
+                result.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(blendedRgb, true));
+            } else {
+                DyedColorComponent existing = result.get(DataComponentTypes.DYED_COLOR);
+                selectedDyes.put(existing.rgb(), selectedDyes.getOrDefault(existing.rgb(), 0) + 1);
+                result.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(getBlendedColor(), true));
+            }
+        }
+
         inventory.setStack(1, result);
     }
 
     @Override
     public void onSlotClick(int slotIndex, int button, SlotActionType actionType, PlayerEntity player) {
-        if (slotIndex >= 11 && slotIndex <= 37) {
+        if (slotIndex >= 11 && slotIndex <= 34) {
             ItemStack clickedStack = inventory.getStack(slotIndex - 9);
-            player.sendMessage(Text.of("before: "+ selectedDye));
-            player.sendMessage(Text.of(String.valueOf(clickedStack)));
 
             if (!clickedStack.isEmpty() && clickedStack.getItem() instanceof DyeItem dyeItem) {
-                this.selectedDye = dyeItem.getColor().getEntityColor();
-                this.onContentChanged(this.inventory);
-            }
-            player.sendMessage(Text.of("after: "+ selectedDye));
+                int color = dyeItem.getColor().getEntityColor();
 
+                if (actionType == SlotActionType.QUICK_MOVE) {
+                    selectedDyes.remove(color);
+                    this.onContentChanged(this.inventory);
+                }
+                else if (actionType == SlotActionType.PICKUP) {
+                    if (button == 0) {
+                        selectedDyes.put(color, selectedDyes.getOrDefault(color, 0) + 1);
+                        this.onContentChanged(this.inventory);
+                    } else if (button == 1) {
+                        int current = selectedDyes.getOrDefault(color, 0);
+                        if (current > 0) {
+                            if (current == 1) {
+                                selectedDyes.remove(color);
+                            } else {
+                                selectedDyes.put(color, current - 1);
+                            }
+                            this.onContentChanged(this.inventory);
+                        }
+                    }
+                }
+                return;
+            }
         }
         super.onSlotClick(slotIndex, button, actionType, player);
     }
@@ -149,6 +214,14 @@ public class PaletteScreenHandler extends ScreenHandler {
                     return ItemStack.EMPTY;
                 }
             }
+            if (index == 0) {
+                inventory.removeStack(1);
+                inventory.markDirty();
+            }
+            if (index == 1) {
+                inventory.removeStack(0);
+                inventory.markDirty();
+            }
 
             if (slotStack.isEmpty()) {
                 slot.setStack(ItemStack.EMPTY);
@@ -160,15 +233,125 @@ public class PaletteScreenHandler extends ScreenHandler {
     }
 
     @Override
+    public void onClosed(PlayerEntity player) {
+        super.onClosed(player);
+        this.dropInventory(player, inventory);
+    }
+
+    @Override
+    protected void dropInventory(PlayerEntity player, Inventory inventory) {
+        if (!player.isAlive() || player instanceof ServerPlayerEntity && ((ServerPlayerEntity)player).isDisconnected()) {
+            for(int i = 0; i < inventory.size(); ++i) {
+                if (i >= 11 && i <= 37)
+                    return;
+                player.dropItem(inventory.removeStack(i), false);
+            }
+
+        } else {
+            for(int i = 0; i < inventory.size(); ++i) {
+                if (i != 0)
+                    return;
+                PlayerInventory playerInventory = player.getInventory();
+                if (playerInventory.player instanceof ServerPlayerEntity) {
+                    playerInventory.offerOrDrop(inventory.removeStack(i));
+                }
+            }
+
+        }
+    }
+
+    @Override
     public boolean canUse(PlayerEntity player) {
         return true;
     }
 
-    public int getColor() {
-        return selectedDye;
+    public int getBlendedColor() {
+        if (selectedDyes.isEmpty()) return -1;
+
+        int r = 0, g = 0, b = 0;
+        int totalCount = 0;
+
+        for (Map.Entry<Integer, Integer> entry : selectedDyes.entrySet()) {
+            int color = entry.getKey();
+            int count = entry.getValue();
+
+            r += ((color >> 16) & 0xFF) * count;
+            g += ((color >> 8) & 0xFF) * count;
+            b += (color & 0xFF) * count;
+            totalCount += count;
+        }
+
+        return ((r / totalCount) << 16) | ((g / totalCount) << 8) | (b / totalCount);
     }
 
-    public void setSelectedDye(int selectedDye) {
-        this.selectedDye = selectedDye;
+    private ItemStack getTargetItemStack(ItemStack inputStack, DyeColor targetColor) {
+        Identifier tagIdentifier = Artisan.id("tags/item/dye_blacklist");
+        TagKey<Item> itemTagKey = TagKey.of(RegistryKeys.ITEM, tagIdentifier);
+
+        if (inputStack.isIn(itemTagKey)) {
+            return ItemStack.EMPTY;
+        }
+
+        Optional<RegistryEntryList.Named<Item>> entryList = Registries.ITEM.getEntryList(itemTagKey);
+        if (entryList.isPresent()) {
+            RegistryEntryList.Named<Item> realList = entryList.get();
+
+            for (RegistryEntry<Item> entry : realList) {
+                Item item = entry.value();
+
+                System.out.println("Item in tag: " + Registries.ITEM.getId(item));
+            }
+        }
+
+
+        String stackId = Registries.ITEM.getId(inputStack.getItem()).getPath();
+        for (DyeColor color : DyeColor.values()) {
+            String colorName = color.getName();
+
+            if (stackId.contains(colorName)) {
+                String replaceColorName = targetColor.getName();
+
+                if (replaceColorName.equals("gray")) {
+                    replaceColorName = "dark_gray";
+                }
+                Identifier identifier = Identifier.of(Registries.ITEM.getId(inputStack.getItem()).getNamespace(), stackId.replace(colorName, replaceColorName));
+                Item item = Registries.ITEM.get(identifier);
+
+                if (item != Items.AIR) {
+                    return new ItemStack(item, inputStack.getCount());
+                }
+            }
+        }
+
+        return inputStack;
+    }
+
+    public DyeColor getNearestDyeColor(int rgb) {
+        DyeColor closest = DyeColor.WHITE;
+        double minDistance = Double.MAX_VALUE;
+
+        int targetR = (rgb >> 16) & 0xFF;
+        int targetG = (rgb >> 8) & 0xFF;
+        int targetB = rgb & 0xFF;
+
+        for (DyeColor color : DyeColor.values()) {
+            int c = color.getEntityColor();
+
+            int r = (c >> 16) & 0xFF;
+            int g = (c >> 8) & 0xFF;
+            int b = c & 0xFF;
+
+            double dist = Math.sqrt(
+                    Math.pow(targetR - r, 2) +
+                            Math.pow(targetG - g, 2) +
+                            Math.pow(targetB - b, 2)
+            );
+
+            if (dist < minDistance) {
+                minDistance = dist;
+                closest = color;
+            }
+        }
+        return closest;
     }
 }
