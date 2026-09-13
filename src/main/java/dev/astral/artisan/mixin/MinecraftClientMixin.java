@@ -1,6 +1,7 @@
 package dev.astral.artisan.mixin;
 
 import dev.astral.artisan.client.ArtisanConfig;
+import dev.astral.artisan.content.blocks.BlackBoardBlock;
 import dev.astral.artisan.content.init.AItems;
 import dev.astral.artisan.mixin.accessor.SpriteContentsAccessor;
 import dev.astral.artisan.networking.C2SUpdateChalk;
@@ -38,7 +39,14 @@ public class MinecraftClientMixin {
         ItemStack held = client.player.getMainHandStack();
         if (!held.isOf(AItems.CHALK)) return;
 
-        int color = sampleBlockTextureColor(client);
+        if (!(client.crosshairTarget instanceof BlockHitResult hit)) return;
+
+        BlockPos pos = hit.getBlockPos();
+        BlockState state = client.world.getBlockState(pos);
+
+        if (!(state.getBlock() instanceof BlackBoardBlock)) return;
+
+        int color = BlackBoardBlock.getLookedAtPixelColor();
         if (color == 0) return;
 
         ClientPlayNetworking.send(new C2SUpdateChalk(color));

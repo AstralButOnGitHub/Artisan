@@ -171,15 +171,15 @@ public class BlackBoardBlock extends BlockWithEntity {
                 .with(BOTTOM, !bottom);
     }
 
-    @Override
-    public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
-        if (world.isClient() && MinecraftClient.getInstance().player.isCreative() && MinecraftClient.getInstance().player.getMainHandStack().isOf(AItems.CHALK)) {
-            if (getLookedAtPixelColor() != 0)
-                ClientPlayNetworking.send(new C2SUpdateChalk(getLookedAtPixelColor()));
-            return ItemStack.EMPTY;
-        }
-        return super.getPickStack(world, pos, state);
-    }
+//    @Override
+//    public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
+//        if (world.isClient() && MinecraftClient.getInstance().player.isCreative() && MinecraftClient.getInstance().player.getMainHandStack().isOf(AItems.CHALK)) {
+//            if (getLookedAtPixelColor() != 0)
+//                ClientPlayNetworking.send(new C2SUpdateChalk(getLookedAtPixelColor()));
+//            return ItemStack.EMPTY;
+//        }
+//        return super.getPickStack(world, pos, state);
+//    }
 
     public static int getLookedAtPixelColor() {
         MinecraftClient client = MinecraftClient.getInstance();
