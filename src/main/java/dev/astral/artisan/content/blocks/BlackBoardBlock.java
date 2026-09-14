@@ -275,7 +275,7 @@ public class BlackBoardBlock extends BlockWithEntity {
             return ItemActionResult.SUCCESS;
         }
 
-        if (stack.isOf(Items.WET_SPONGE)) {
+        if (stack.isOf(Items.WET_SPONGE) || stack.isIn(ItemTags.WOOL)) {
             BlockEntity be = world.getBlockEntity(pos);
             if (be instanceof BlackBoardBlockEntity canvas) {
                 for (int x = -1; x < 2; x++) {
@@ -399,8 +399,19 @@ public class BlackBoardBlock extends BlockWithEntity {
 
             changedPixel = canvas.getRed(gridX, gridY) != r || canvas.getGreen(gridX, gridY) != g || canvas.getBlue(gridX, gridY) != b;
 
-            if (changedPixel) {
-                canvas.setPixel(gridX, gridY, r, g, b);
+            int size = stack.get(AItems.DRAW_SIZE);
+
+            for (int x = -size / 2; x <= -size / 2 + size - 1; x++) {
+                for (int y = -size / 2; y <= -size / 2 + size - 1; y++) {
+                    int targetX = gridX + x;
+                    int targetY = gridY + y;
+
+                    if (targetX >= 0 && targetX <= 16 && targetY >= 0 && targetY <= 16) {
+                        if (canvas.setPixel(targetX, targetY, r, g, b)) {
+                            changedPixel = true;
+                        }
+                    }
+                }
             }
         }
 

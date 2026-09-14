@@ -12,19 +12,28 @@ import dev.astral.artisan.content.init.AEntities;
 import dev.astral.artisan.content.entity.ClayGolemModel;
 import dev.astral.artisan.content.entity.ClayGolemRenderer;
 import dev.astral.artisan.content.init.AItems;
+import dev.astral.artisan.content.item.ChalkItem;
+import dev.astral.artisan.mixin.accessor.HandledScreenAccessor;
+import dev.astral.artisan.networking.C2SChalkScroll;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.DyedColorComponent;
+import net.minecraft.item.ItemStack;
+import net.minecraft.screen.slot.Slot;
 import net.minecraft.util.math.Vec3d;
 
 import java.awt.*;
@@ -58,6 +67,20 @@ public class ArtisanClient implements ClientModInitializer {
                 client.player.setYaw(context.camera().getYaw());
             }
 
+        });
+
+        ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof InventoryScreen) {
+                ScreenMouseEvents.afterMouseScroll(screen).register((_screen, x, y, horiz, vert) -> {
+                    Slot slot = ((HandledScreenAccessor) screen).artisan$getSlotAt(x, y);
+                    if (slot != null) {
+                        ItemStack stack = slot.getStack();
+                        if (stack.getItem() instanceof ChalkItem) {
+                            ClientPlayNetworking.send(new C2SChalkScroll(slot.id, vert));
+                        }
+                    }
+                });
+            }
         });
     }
 }

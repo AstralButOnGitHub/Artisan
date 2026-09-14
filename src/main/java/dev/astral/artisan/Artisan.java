@@ -6,6 +6,8 @@ import dev.astral.artisan.client.screen.PaletteScreenHandler;
 import dev.astral.artisan.content.blocks.BlackBoardBlockEntity;
 import dev.astral.artisan.content.init.*;
 import dev.astral.artisan.content.entity.ClayGolemEntity;
+import dev.astral.artisan.content.item.ChalkItem;
+import dev.astral.artisan.networking.C2SChalkScroll;
 import dev.astral.artisan.networking.C2SFillRegion;
 import dev.astral.artisan.networking.C2SUpdateChalk;
 import net.fabricmc.api.ModInitializer;
@@ -41,10 +43,23 @@ public class Artisan implements ModInitializer {
         ArtisanConfig.load();
 
         PayloadTypeRegistry.playC2S().register(C2SUpdateChalk.ID, C2SUpdateChalk.CODEC);
+        PayloadTypeRegistry.playC2S().register(C2SChalkScroll.ID, C2SChalkScroll.CODEC);
         PayloadTypeRegistry.playC2S().register(C2SFillRegion.ID, C2SFillRegion.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(C2SUpdateChalk.ID, (payload, context) -> {
             context.player().getMainHandStack().set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(payload.color(), true));
+        });
+
+        ServerPlayNetworking.registerGlobalReceiver(C2SChalkScroll.ID, (payload, context) -> {
+            context.server().execute(() -> {
+                if (context.player().currentScreenHandler != null && payload.slot() >= 0 && payload.slot() < context.player().currentScreenHandler.slots.size()) {
+                    ItemStack stack = context.player().currentScreenHandler.getSlot(payload.slot()).getStack();
+                    if (stack.getItem() instanceof ChalkItem chalkItem) {
+                        chalkItem.changeSize(stack, payload.scroll());
+                        context.player().currentScreenHandler.sendContentUpdates();
+                    }
+                }
+            });
         });
 
         ServerPlayNetworking.registerGlobalReceiver(C2SFillRegion.ID, (payload, ctx) -> {

@@ -22,15 +22,15 @@ public class BlackBoardBlockEntity extends BlockEntity {
         super(ABlockEntities.BLACKBOARD_BE, pos, state);
     }
 
-    public void setPixel(int x, int y, byte r, byte g, byte b) {
+    public boolean setPixel(int x, int y, byte r, byte g, byte b) {
         if (x < 0 || x >= 16 || y < 0 || y >= 16) {
-            return;
+            return false;
         }
 
         int idx = (y * 16 + x) * 3;
 
         if (idx + 2 >= pixels.length) {
-            return;
+            return false;
         }
 
         pixels[idx] = r;
@@ -41,6 +41,7 @@ public class BlackBoardBlockEntity extends BlockEntity {
         if (world != null && !world.isClient) {
             world.updateListeners(getPos(), getCachedState(), getCachedState(), 3);
         }
+        return true;
     }
 
     public byte getRed(int gridX, int gridY) {
