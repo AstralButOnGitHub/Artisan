@@ -88,7 +88,7 @@ public class Artisan implements ModInitializer {
                 byte g = (byte) ((rgb >> 8) & 0xFF);
                 byte b = (byte) (rgb & 0xFF);
 
-                Direction leftDir = facing.rotateYClockwise();
+                Direction leftDir = facing.rotateYCounterclockwise();
 
                 int nLeft2 = (payload.pos2().getX() - payload.pos1().getX()) * leftDir.getOffsetX()
                         + (payload.pos2().getZ() - payload.pos1().getZ()) * leftDir.getOffsetZ();
