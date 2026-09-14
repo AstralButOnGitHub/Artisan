@@ -313,14 +313,16 @@ public class BlackBoardBlock extends BlockWithEntity {
             BlackBoardSelectionState.activeBoard = pos;
             BlackBoardSelectionState.startX = gridX;
             BlackBoardSelectionState.startY = gridY;
-        } else if (pos.equals(BlackBoardSelectionState.activeBoard)) {
-            ClientPlayNetworking.send(new C2SFillRegion(
-                    pos,
-                    Math.min(BlackBoardSelectionState.startX, gridX),
-                    Math.min(BlackBoardSelectionState.startY, gridY),
-                    Math.max(BlackBoardSelectionState.startX, gridX),
-                    Math.max(BlackBoardSelectionState.startY, gridY)
-            ));
+        } else {
+            BlockPos startPos = BlackBoardSelectionState.activeBoard;
+            BlockState startState = world.getBlockState(startPos);
+
+            if (startState.isOf(this) && startState.get(FACING) == state.get(FACING)) {
+                ClientPlayNetworking.send(new C2SFillRegion(
+                        startPos, BlackBoardSelectionState.startX, BlackBoardSelectionState.startY,
+                        pos, gridX, gridY
+                ));
+            }
 
             BlackBoardSelectionState.selecting = false;
             BlackBoardSelectionState.activeBoard = null;
@@ -356,14 +358,17 @@ public class BlackBoardBlock extends BlockWithEntity {
                     BlackBoardSelectionState.activeBoard = pos;
                     BlackBoardSelectionState.startX = gridX;
                     BlackBoardSelectionState.startY = gridY;
-                } else if (pos.equals(BlackBoardSelectionState.activeBoard)) {
-                    ClientPlayNetworking.send(new C2SFillRegion(
-                            pos,
-                            Math.min(BlackBoardSelectionState.startX, gridX),
-                            Math.min(BlackBoardSelectionState.startY, gridY),
-                            Math.max(BlackBoardSelectionState.startX, gridX),
-                            Math.max(BlackBoardSelectionState.startY, gridY)
-                    ));
+                } else {
+                    BlockPos startPos = BlackBoardSelectionState.activeBoard;
+                    BlockState startState = world.getBlockState(startPos);
+
+                    if (startState.isOf(this) && startState.get(FACING) == state.get(FACING)) {
+                        ClientPlayNetworking.send(new C2SFillRegion(
+                                startPos, BlackBoardSelectionState.startX, BlackBoardSelectionState.startY,
+                                pos, gridX, gridY
+                        ));
+                    }
+
                     BlackBoardSelectionState.selecting = false;
                     BlackBoardSelectionState.activeBoard = null;
                 }

@@ -44,6 +44,28 @@ public class BlackBoardBlockEntity extends BlockEntity {
         return true;
     }
 
+    public boolean fillRegion(int x1, int y1, int x2, int y2, byte r, byte g, byte b) {
+        boolean changed = false;
+        for (int y = y1; y <= y2; y++) {
+            for (int x = x1; x <= x2; x++) {
+                int idx = (y * 16 + x) * 3;
+                if (pixels[idx] != r || pixels[idx + 1] != g || pixels[idx + 2] != b) {
+                    pixels[idx] = r;
+                    pixels[idx + 1] = g;
+                    pixels[idx + 2] = b;
+                    changed = true;
+                }
+            }
+        }
+        if (changed) {
+            markDirty();
+            if (world != null && !world.isClient) {
+                world.updateListeners(getPos(), getCachedState(), getCachedState(), 3);
+            }
+        }
+        return changed;
+    }
+
     public byte getRed(int gridX, int gridY) {
         int idx = (gridY * 16 + gridX) * 3;
         return pixels[idx];

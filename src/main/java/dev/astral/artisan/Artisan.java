@@ -3,6 +3,7 @@ package dev.astral.artisan;
 import dev.astral.artisan.client.ArtisanConfig;
 import dev.astral.artisan.client.renderer.AModelLayer;
 import dev.astral.artisan.client.screen.PaletteScreenHandler;
+import dev.astral.artisan.content.blocks.BlackBoardBlock;
 import dev.astral.artisan.content.blocks.BlackBoardBlockEntity;
 import dev.astral.artisan.content.init.*;
 import dev.astral.artisan.content.entity.ClayGolemEntity;
@@ -14,6 +15,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.DyedColorComponent;
@@ -22,7 +24,11 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.screen.ScreenHandlerType;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 
 public class Artisan implements ModInitializer {
     public static final String MOD_ID = "artisan";
@@ -62,22 +68,51 @@ public class Artisan implements ModInitializer {
             });
         });
 
-        ServerPlayNetworking.registerGlobalReceiver(C2SFillRegion.ID, (payload, ctx) -> {
-            ctx.server().execute(() -> {
-                BlockEntity be = ctx.player().getWorld().getBlockEntity(payload.pos());
-                if (!(be instanceof BlackBoardBlockEntity canvas)) return;
+        ServerPlayNetworking.registerGlobalReceiver(C2SFillRegion.ID, (payload, context) -> {
+            ServerPlayerEntity player = context.player();
+            context.server().execute(() -> {
+                ServerWorld world = player.getServerWorld();
 
-                ItemStack chalk = ctx.player().getMainHandStack();
-                if (!chalk.isOf(AItems.CHALK)) return;
+                BlockState state1 = world.getBlockState(payload.pos1());
+                if (!(state1.getBlock() instanceof BlackBoardBlock)) return;
+                Direction facing = state1.get(BlackBoardBlock.FACING);
 
-                int rgb = chalk.get(DataComponentTypes.DYED_COLOR).rgb();
-                byte r = (byte)((rgb >> 16) & 0xFF);
-                byte g = (byte)((rgb >> 8) & 0xFF);
-                byte b = (byte)(rgb & 0xFF);
+                BlockState state2 = world.getBlockState(payload.pos2());
+                if (!state2.isOf(state1.getBlock()) || state2.get(BlackBoardBlock.FACING) != facing) return;
 
-                for (int y = payload.y1(); y <= payload.y2(); y++) {
-                    for (int x = payload.x1(); x <= payload.x2(); x++) {
-                        canvas.setPixel(x, y, r, g, b);
+                ItemStack stack = player.getMainHandStack();
+                if (!stack.isOf(AItems.CHALK) || !stack.contains(DataComponentTypes.DYED_COLOR)) return;
+
+                int rgb = stack.get(DataComponentTypes.DYED_COLOR).rgb();
+                byte r = (byte) ((rgb >> 16) & 0xFF);
+                byte g = (byte) ((rgb >> 8) & 0xFF);
+                byte b = (byte) (rgb & 0xFF);
+
+                Direction leftDir = facing.rotateYClockwise();
+
+                int nLeft2 = (payload.pos2().getX() - payload.pos1().getX()) * leftDir.getOffsetX()
+                        + (payload.pos2().getZ() - payload.pos1().getZ()) * leftDir.getOffsetZ();
+                int nUp2 = payload.pos2().getY() - payload.pos1().getY();
+
+                int gx0 = payload.x1(),               gy0 = payload.y1();
+                int gx1 = -nLeft2 * 16 + payload.x2(), gy1 = -nUp2 * 16 + payload.y2();
+
+                int minGX = Math.min(gx0, gx1), maxGX = Math.max(gx0, gx1);
+                int minGY = Math.min(gy0, gy1), maxGY = Math.max(gy0, gy1);
+
+                for (int nLeft = Math.floorDiv(-maxGX, 16); nLeft <= Math.floorDiv(-minGX, 16); nLeft++) {
+                    for (int nUp = Math.floorDiv(minGY, 16); nUp <= Math.floorDiv(maxGY, 16); nUp++) {
+                        BlockPos boardPos = payload.pos1().offset(leftDir, nLeft).up(nUp);
+                        BlockState bState = world.getBlockState(boardPos);
+                        if (!bState.isOf(state1.getBlock()) || bState.get(BlackBoardBlock.FACING) != facing) continue;
+                        if (!(world.getBlockEntity(boardPos) instanceof BlackBoardBlockEntity canvas)) continue;
+
+                        int originX = -nLeft * 16, originY = -nUp * 16;
+                        int lx1 = Math.max(0, minGX - originX), lx2 = Math.min(15, maxGX - originX);
+                        int ly1 = Math.max(0, minGY - originY), ly2 = Math.min(15, maxGY - originY);
+                        if (lx1 > lx2 || ly1 > ly2) continue;
+
+                        canvas.fillRegion(lx1, ly1, lx2, ly2, r, g, b);
                     }
                 }
             });
