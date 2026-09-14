@@ -13,6 +13,9 @@ import net.minecraft.data.server.recipe.StonecuttingRecipeJsonBuilder;
 import net.minecraft.item.Items;
 import net.minecraft.recipe.Ingredient;
 import net.minecraft.recipe.book.RecipeCategory;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 import net.minecraft.registry.RegistryWrapper;
 import java.util.concurrent.CompletableFuture;
@@ -32,14 +35,14 @@ public class ModRecipeGenerator extends FabricRecipeProvider {
                 .pattern("DD")
                 .pattern("SS")
                 .input('D', Blocks.POLISHED_DIORITE_SLAB)
-                .input('S', Blocks.SPRUCE_PLANKS)
+                .input('S', ItemTags.PLANKS)
                 .criterion(hasItem(Blocks.SPRUCE_PLANKS), conditionsFromItem(Blocks.SPRUCE_PLANKS))
                 .offerTo(exporter);
         ShapedRecipeJsonBuilder.create(RecipeCategory.MISC, BLACKBOARD.asItem(), 4)
                 .pattern("SB")
                 .pattern("SB")
                 .input('B', Blocks.BLACK_CONCRETE)
-                .input('S', Blocks.SPRUCE_PLANKS)
+                .input('S', ItemTags.PLANKS)
                 .criterion(hasItem(Blocks.SPRUCE_PLANKS), conditionsFromItem(Blocks.SPRUCE_PLANKS))
                 .offerTo(exporter);
         ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, CHALK, 4)
@@ -54,7 +57,7 @@ public class ModRecipeGenerator extends FabricRecipeProvider {
                 .input(Items.BLUE_DYE)
                 .input(Items.YELLOW_DYE)
                 .input(Items.WHITE_DYE)
-                .input(Items.OAK_SLAB)
+                .input(ItemTags.PLANKS)
                 .input(Items.BLACK_DYE)
                 .criterion(hasItem(Items.OAK_SLAB), conditionsFromItem(Items.OAK_SLAB))
                 .offerTo(exporter);

@@ -69,6 +69,10 @@ public class Artisan implements ModInitializer {
         });
     }
 
+    public void awardAdvancement() {
+//        idk shit here
+    }
+
     public static Identifier id(String path) {
         return Identifier.of(MOD_ID, path);
     }

@@ -2,15 +2,22 @@ package dev.astral.artisan.client.renderer;
 
 import dev.astral.artisan.content.blocks.BlackBoardBlock;
 import dev.astral.artisan.content.blocks.BlackBoardBlockEntity;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.*;
+import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
+import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.screen.PlayerScreenHandler;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 import org.joml.Matrix4f;
+
+import java.util.function.Function;
 
 public class BlackBoardBlockEntityRenderer implements BlockEntityRenderer<BlackBoardBlockEntity> {
     public BlackBoardBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {}
@@ -20,6 +27,29 @@ public class BlackBoardBlockEntityRenderer implements BlockEntityRenderer<BlackB
     @Override
     public void render(BlackBoardBlockEntity entity, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
         if (entity.getWorld() == null) return;
+
+        BlockRenderManager blockRenderManager = MinecraftClient.getInstance().getBlockRenderManager();
+        BakedModel baseModel = blockRenderManager.getModel(entity.getCachedState());
+
+        matrices.push();
+
+        Function<Identifier, Sprite> atlasLookUp = MinecraftClient.getInstance().getSpriteAtlas(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE);
+        Sprite blackboardSprite = atlasLookUp.apply(Identifier.of("artisan", "block/blackboard/"+entity.getWoodType()));
+
+        BakedModel wrappedModel = new SpriteSwappingBakedModel(baseModel, blackboardSprite);
+
+        VertexConsumer blockConsumer = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE));
+
+        blockRenderManager.getModelRenderer().render(
+                matrices.peek(),
+                blockConsumer,
+                entity.getCachedState(),
+                wrappedModel,
+                1.0f, 1.0f, 1.0f,
+                light,
+                overlay
+        );
+        matrices.pop();
 
         byte[] pixels = entity.getPixels();
 

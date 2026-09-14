@@ -116,8 +116,8 @@ public class PaletteScreenHandler extends ScreenHandler {
     }
 
     @Override
-    public void onContentChanged(Inventory inventory) {
-        super.onContentChanged(inventory);
+    public void sendContentUpdates() {
+        super.sendContentUpdates();
 
         ItemStack inputStack = inventory.getStack(0);
 

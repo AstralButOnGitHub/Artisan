@@ -5,20 +5,26 @@ import dev.astral.artisan.content.init.AItems;
 import dev.astral.artisan.networking.C2SFillRegion;
 import dev.astral.artisan.networking.C2SUpdateChalk;
 import dev.astral.artisan.util.BlackBoardSelectionState;
+import io.netty.util.internal.StringUtil;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.Properties;
+import net.minecraft.text.Text;
 import net.minecraft.util.*;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -35,6 +41,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.Objects;
 
 public class BlackBoardBlock extends BlockWithEntity {
     public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
@@ -66,7 +73,7 @@ public class BlackBoardBlock extends BlockWithEntity {
 
     @Override
     protected BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
+        return BlockRenderType.INVISIBLE;
     }
 
     @Override
@@ -238,6 +245,31 @@ public class BlackBoardBlock extends BlockWithEntity {
 
     @Override
     protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (stack.isIn(ItemTags.PLANKS)) {
+            BlockEntity be = world.getBlockEntity(pos);
+            if (be instanceof BlackBoardBlockEntity bbbe && stack.getItem() instanceof BlockItem blockItem) {
+                Block block = blockItem.getBlock();
+                String string = stack.getTranslationKey().replaceAll("^[^.]+\\.[^.]+\\.", "").replaceAll("_planks", "");
+                boolean matchesWood = Objects.equals(bbbe.getWoodType(), string);
+
+                if (matchesWood) {
+                    return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                }
+
+                if (world.isClient) {
+                    world.playSound(
+                            pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                            block.getDefaultState().getSoundGroup().getPlaceSound(),
+                            SoundCategory.BLOCKS,
+                            1.0F, 1.0F, true
+                    );
+                    return ItemActionResult.SUCCESS;
+                }
+
+                return bbbe.setWoodType(string) ? ItemActionResult.SUCCESS : ItemActionResult.FAIL;
+            }
+        }
+
         if (stack.isOf(Items.GLOW_INK_SAC)) {
             world.setBlockState(pos, state.with(GLOWING, !state.get(GLOWING)));
             return ItemActionResult.SUCCESS;

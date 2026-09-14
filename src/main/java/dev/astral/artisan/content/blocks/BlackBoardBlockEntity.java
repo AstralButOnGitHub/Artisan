@@ -4,14 +4,19 @@ import dev.astral.artisan.content.init.ABlockEntities;
 import dev.astral.artisan.content.init.ABlocks;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.nbt.NbtByteArray;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+
+import java.util.Objects;
 
 public class BlackBoardBlockEntity extends BlockEntity {
     private final byte[] pixels = new byte[16 * 16 * 3];
+    private String wood_type = "spruce";
 
     public BlackBoardBlockEntity(BlockPos pos, BlockState state) {
         super(ABlockEntities.BLACKBOARD_BE, pos, state);
@@ -74,6 +79,7 @@ public class BlackBoardBlockEntity extends BlockEntity {
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
         nbt.put("Pixels", new NbtByteArray(pixels));
+        nbt.putString("wood_type", wood_type);
     }
 
     @Override
@@ -85,6 +91,9 @@ public class BlackBoardBlockEntity extends BlockEntity {
                 System.arraycopy(data, 0, pixels, 0, pixels.length);
             }
         }
+        if (nbt.contains("wood_type")) {
+            wood_type = nbt.getString("wood_type");
+        }
     }
 
     @Override
@@ -95,5 +104,21 @@ public class BlackBoardBlockEntity extends BlockEntity {
     @Override
     public BlockEntityUpdateS2CPacket toUpdatePacket() {
         return BlockEntityUpdateS2CPacket.create(this);
+    }
+
+    public String getWoodType() {
+        return wood_type;
+    }
+
+    public boolean setWoodType(String type) {
+        if (!Objects.equals(this.wood_type, type)) {
+            this.wood_type = type;
+            markDirty();
+            if (world != null && !world.isClient) {
+                world.updateListeners(getPos(), getCachedState(), getCachedState(), 3);
+            }
+            return true;
+        }
+        return false;
     }
 }
