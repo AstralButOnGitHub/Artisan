@@ -139,13 +139,13 @@ public class ModModelProvider extends FabricModelProvider {
         if (flush) {
             return switch (rawState) {
                 case "tblr" -> "flush";
-                case "tbl", "tbr", "tlr", "blr", "" -> "m"+"_flush";
+                case "" -> "m"+"_flush";
                 default -> rawState+"_flush";
             };
         } else {
             return switch (rawState) {
                 case "tblr" -> "";
-                case "tbl", "tbr", "tlr", "blr", "" -> "m";
+                case "" -> "m";
                 default -> rawState;
             };
         }

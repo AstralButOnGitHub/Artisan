@@ -3,9 +3,7 @@ package dev.astral.artisan.content.blocks;
 import com.mojang.serialization.MapCodec;
 import dev.astral.artisan.content.init.AItems;
 import dev.astral.artisan.networking.C2SFillRegion;
-import dev.astral.artisan.networking.C2SUpdateChalk;
 import dev.astral.artisan.util.BlackBoardSelectionState;
-import io.netty.util.internal.StringUtil;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
@@ -13,12 +11,11 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
@@ -36,11 +33,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
-import javax.imageio.ImageIO;
 import java.awt.*;
-import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.IOException;
 import java.util.Objects;
 
 public class BlackBoardBlock extends BlockWithEntity {
@@ -98,30 +91,41 @@ public class BlackBoardBlock extends BlockWithEntity {
 
     @Override
     public BlockState getPlacementState(net.minecraft.item.ItemPlacementContext ctx) {
-        Direction facing = ctx.getHorizontalPlayerFacing().getOpposite();
-        World world = ctx.getWorld();
-        BlockPos pos = ctx.getBlockPos();
+        return getUpdatedConnection(ctx.getWorld(), ctx.getHorizontalPlayerFacing().getOpposite(), ctx.getBlockPos(), false);
+    }
 
-        Direction leftDir = facing.rotateYClockwise();
-        Direction rightDir = facing.rotateYCounterclockwise();
+    @Override
+    public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
+        return getUpdatedConnection(world, state.get(FACING), pos, state.get(FLUSH));
+    }
 
-        boolean left = isValidState(world, pos.offset(leftDir), facing);
-        boolean right = isValidState(world, pos.offset(rightDir), facing);
-        boolean top = isValidState(world, pos.up(), facing);
-        boolean bottom = isValidState(world, pos.down(), facing);
+    public boolean isValidState(WorldAccess world, BlockPos pos, Direction facing, boolean currentFlush) {
+        BlockState neighborState = world.getBlockState(pos);
+        return neighborState.isOf(this) && neighborState.get(FACING) == facing && neighborState.get(FLUSH) == currentFlush;
+    }
 
-        if (!((left || right) && (top || bottom))) {
-            left = false;
-            right = false;
-            top = false;
-            bottom = false;
+    private BlockState getUpdatedConnection(WorldAccess world, Direction facing, BlockPos pos, boolean flush) {
+        Direction leftDir;
+        Direction rightDir;
+        if (facing == Direction.UP || facing == Direction.DOWN) {
+            leftDir = facing;
+            rightDir = facing;
+        } else {
+            leftDir = facing.rotateYClockwise();
+            rightDir = facing.rotateYCounterclockwise();
         }
+
+        boolean left = isValidState(world, pos.offset(leftDir), facing, flush);
+        boolean right = isValidState(world, pos.offset(rightDir), facing, flush);
+        boolean top = isValidState(world, pos.up(), facing, flush);
+        boolean bottom = isValidState(world, pos.down(), facing, flush);
 
         return getDefaultState().with(FACING, facing)
                 .with(LEFT, !left)
                 .with(RIGHT, !right)
                 .with(TOP, !top)
-                .with(BOTTOM, !bottom);
+                .with(BOTTOM, !bottom)
+                .with(FLUSH, flush);
     }
 
     private static int[] getPixel(BlockState state, BlockPos pos, Vec3d hitPos) {
@@ -145,48 +149,15 @@ public class BlackBoardBlock extends BlockWithEntity {
         return new int[]{gridX, gridY};
     }
 
-    public boolean isValidState(WorldAccess world, BlockPos pos, BlockState state) {
-        return isValidState(world, pos, state.get(FACING));
-    }
-
-    public boolean isValidState(WorldAccess world, BlockPos pos, Direction facing) {
-        return world.getBlockState(pos).isOf(this) && world.getBlockState(pos).get(FACING) == facing && !world.getBlockState(pos).get(FLUSH);
-    }
-
     @Override
-    public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
-        Direction facing = state.get(FACING);
-
-        Direction leftDir = facing.rotateYClockwise();
-        Direction rightDir = facing.rotateYCounterclockwise();
-
-        boolean left = isValidState(world, pos.offset(leftDir), state);
-        boolean right = isValidState(world, pos.offset(rightDir), state);
-        boolean top = isValidState(world, pos.up(), state);
-        boolean bottom = isValidState(world, pos.down(), state);
-
-        if (!((left || right) && (top || bottom))) {
-            left = false;
-            right = false;
-            top = false;
-            bottom = false;
+    public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
+        if (MinecraftClient.getInstance().player.isSneaking() && world.getBlockEntity(pos) instanceof BlackBoardBlockEntity be) {
+            Identifier id = Identifier.of(be.getWoodType().split("/")[0], be.getWoodType().split("/")[1]+"_planks");
+            MinecraftClient.getInstance().player.sendMessage(Text.of(id.toString()));
+            return Registries.ITEM.get(id).getDefaultStack();
         }
-
-        return state.with(LEFT, !left)
-                .with(RIGHT, !right)
-                .with(TOP, !top)
-                .with(BOTTOM, !bottom);
+        return super.getPickStack(world, pos, state);
     }
-
-//    @Override
-//    public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
-//        if (world.isClient() && MinecraftClient.getInstance().player.isCreative() && MinecraftClient.getInstance().player.getMainHandStack().isOf(AItems.CHALK)) {
-//            if (getLookedAtPixelColor() != 0)
-//                ClientPlayNetworking.send(new C2SUpdateChalk(getLookedAtPixelColor()));
-//            return ItemStack.EMPTY;
-//        }
-//        return super.getPickStack(world, pos, state);
-//    }
 
     public static int getLookedAtPixelColor() {
         MinecraftClient client = MinecraftClient.getInstance();
@@ -249,7 +220,8 @@ public class BlackBoardBlock extends BlockWithEntity {
             BlockEntity be = world.getBlockEntity(pos);
             if (be instanceof BlackBoardBlockEntity bbbe && stack.getItem() instanceof BlockItem blockItem) {
                 Block block = blockItem.getBlock();
-                String string = stack.getTranslationKey().replaceAll("^[^.]+\\.[^.]+\\.", "").replaceAll("_planks", "");
+                Identifier id = Registries.ITEM.getId(stack.getItem());
+                String string = id.getNamespace() + "/" + id.getPath().replace("_planks", "");
                 boolean matchesWood = Objects.equals(bbbe.getWoodType(), string);
 
                 if (matchesWood) {

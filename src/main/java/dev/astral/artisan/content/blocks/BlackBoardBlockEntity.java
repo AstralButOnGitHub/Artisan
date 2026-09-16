@@ -8,15 +8,17 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.nbt.NbtByteArray;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.Objects;
 
 public class BlackBoardBlockEntity extends BlockEntity {
     private final byte[] pixels = new byte[16 * 16 * 3];
-    private String wood_type = "spruce";
+    private String wood_type = "minecraft/spruce";
 
     public BlackBoardBlockEntity(BlockPos pos, BlockState state) {
         super(ABlockEntities.BLACKBOARD_BE, pos, state);
@@ -102,7 +104,7 @@ public class BlackBoardBlockEntity extends BlockEntity {
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
         nbt.put("Pixels", new NbtByteArray(pixels));
-        nbt.putString("wood_type", wood_type);
+        nbt.putString("plank_type", validateWoodType(wood_type));
     }
 
     @Override
@@ -114,8 +116,8 @@ public class BlackBoardBlockEntity extends BlockEntity {
                 System.arraycopy(data, 0, pixels, 0, pixels.length);
             }
         }
-        if (nbt.contains("wood_type")) {
-            wood_type = nbt.getString("wood_type");
+        if (nbt.contains("plank_type")) {
+            wood_type = validateWoodType(nbt.getString("plank_type"));
         }
     }
 
@@ -130,12 +132,13 @@ public class BlackBoardBlockEntity extends BlockEntity {
     }
 
     public String getWoodType() {
-        return wood_type;
+        return validateWoodType(wood_type);
     }
 
     public boolean setWoodType(String type) {
-        if (!Objects.equals(this.wood_type, type)) {
-            this.wood_type = type;
+        String type2 = validateWoodType(type);
+        if (!Objects.equals(this.wood_type, type2)) {
+            this.wood_type = type2;
             markDirty();
             if (world != null && !world.isClient) {
                 world.updateListeners(getPos(), getCachedState(), getCachedState(), 3);
@@ -143,5 +146,12 @@ public class BlackBoardBlockEntity extends BlockEntity {
             return true;
         }
         return false;
+    }
+
+    private String validateWoodType(String type) {
+        if (type == null || !type.contains("/")) {
+            return "minecraft/spruce";
+        }
+        return type;
     }
 }
