@@ -153,7 +153,6 @@ public class BlackBoardBlock extends BlockWithEntity {
     public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
         if (MinecraftClient.getInstance().player.isSneaking() && world.getBlockEntity(pos) instanceof BlackBoardBlockEntity be) {
             Identifier id = Identifier.of(be.getWoodType().split("/")[0], be.getWoodType().split("/")[1]+"_planks");
-            MinecraftClient.getInstance().player.sendMessage(Text.of(id.toString()));
             return Registries.ITEM.get(id).getDefaultStack();
         }
         return super.getPickStack(world, pos, state);
