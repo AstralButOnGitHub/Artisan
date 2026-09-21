@@ -1,10 +1,9 @@
 package dev.astral.artisan;
 
 import dev.astral.artisan.client.ArtisanConfig;
-import dev.astral.artisan.client.renderer.AModelLayer;
 import dev.astral.artisan.client.screen.PaletteScreenHandler;
-import dev.astral.artisan.content.blocks.BlackBoardBlock;
-import dev.astral.artisan.content.blocks.BlackBoardBlockEntity;
+import dev.astral.artisan.content.blocks.blackboard.BlackBoardBlock;
+import dev.astral.artisan.content.blocks.blackboard.BlackBoardBlockEntity;
 import dev.astral.artisan.content.init.*;
 import dev.astral.artisan.content.entity.ClayGolemEntity;
 import dev.astral.artisan.content.item.ChalkItem;
@@ -16,7 +15,6 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.DyedColorComponent;
 import net.minecraft.item.ItemStack;

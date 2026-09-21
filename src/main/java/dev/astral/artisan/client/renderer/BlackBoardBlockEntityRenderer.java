@@ -1,7 +1,7 @@
 package dev.astral.artisan.client.renderer;
 
-import dev.astral.artisan.content.blocks.BlackBoardBlock;
-import dev.astral.artisan.content.blocks.BlackBoardBlockEntity;
+import dev.astral.artisan.content.blocks.blackboard.BlackBoardBlock;
+import dev.astral.artisan.content.blocks.blackboard.BlackBoardBlockEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.*;
 import net.minecraft.client.render.block.BlockRenderManager;

@@ -1,7 +1,7 @@
 package dev.astral.artisan.client.datagen;
 
 import dev.astral.artisan.Artisan;
-import dev.astral.artisan.content.blocks.BlackBoardBlock;
+import dev.astral.artisan.content.blocks.blackboard.BlackBoardBlock;
 import dev.astral.artisan.content.init.ABlocks;
 import dev.astral.artisan.content.init.AItems;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;

@@ -1,7 +1,7 @@
 package dev.astral.artisan.content.init;
 
 import dev.astral.artisan.Artisan;
-import dev.astral.artisan.content.blocks.BlackBoardBlockEntity;
+import dev.astral.artisan.content.blocks.blackboard.BlackBoardBlockEntity;
 import dev.astral.artisan.content.blocks.turntable.TurnTableBlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.registry.Registries;

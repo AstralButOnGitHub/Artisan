@@ -1,4 +1,4 @@
-package dev.astral.artisan.content.blocks;
+package dev.astral.artisan.content.blocks.blackboard;
 
 import com.mojang.serialization.MapCodec;
 import dev.astral.artisan.content.init.AItems;
@@ -21,7 +21,6 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.Properties;
-import net.minecraft.text.Text;
 import net.minecraft.util.*;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;

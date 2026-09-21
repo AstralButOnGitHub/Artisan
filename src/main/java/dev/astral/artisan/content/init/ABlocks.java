@@ -1,6 +1,6 @@
 package dev.astral.artisan.content.init;
 
-import dev.astral.artisan.content.blocks.BlackBoardBlock;
+import dev.astral.artisan.content.blocks.blackboard.BlackBoardBlock;
 import dev.astral.artisan.content.blocks.pottery.PotBlock;
 import dev.astral.artisan.content.blocks.pottery.SmallPot;
 import dev.astral.artisan.content.blocks.pottery.TallPot;

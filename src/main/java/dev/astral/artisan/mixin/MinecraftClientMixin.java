@@ -1,7 +1,7 @@
 package dev.astral.artisan.mixin;
 
 import dev.astral.artisan.client.ArtisanConfig;
-import dev.astral.artisan.content.blocks.BlackBoardBlock;
+import dev.astral.artisan.content.blocks.blackboard.BlackBoardBlock;
 import dev.astral.artisan.content.init.AItems;
 import dev.astral.artisan.mixin.accessor.SpriteContentsAccessor;
 import dev.astral.artisan.networking.C2SUpdateChalk;
