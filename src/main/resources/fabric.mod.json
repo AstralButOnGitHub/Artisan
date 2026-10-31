@@ -21,9 +21,6 @@
     ],
     "jei_mod_plugin": [
       "dev.astral.artisan.client.jei.ArtisanJEI"
-    ],
-    "modmenu": [
-      "dev.astral.artisan.client.ArtisanModMenuIntegration"
     ]
   },
   "mixins": [

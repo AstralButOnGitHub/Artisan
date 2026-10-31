@@ -2,9 +2,6 @@ package dev.astral.artisan.content.blocks.blackboard;
 
 import com.mojang.serialization.MapCodec;
 import dev.astral.artisan.content.init.AItems;
-import dev.astral.artisan.networking.C2SFillRegion;
-import dev.astral.artisan.util.BlackBoardSelectionState;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
@@ -15,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
@@ -270,34 +268,6 @@ public class BlackBoardBlock extends BlockWithEntity {
             return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
-        if (!world.isClient) {
-            return ItemActionResult.SUCCESS;
-        }
-
-        int[] pixel = getPixel(state, pos, hit.getPos());
-        int gridX = pixel[0];
-        int gridY = pixel[1];
-
-        if (!BlackBoardSelectionState.selecting) {
-            BlackBoardSelectionState.selecting = true;
-            BlackBoardSelectionState.activeBoard = pos;
-            BlackBoardSelectionState.startX = gridX;
-            BlackBoardSelectionState.startY = gridY;
-        } else {
-            BlockPos startPos = BlackBoardSelectionState.activeBoard;
-            BlockState startState = world.getBlockState(startPos);
-
-            if (startState.isOf(this) && startState.get(FACING) == state.get(FACING)) {
-                ClientPlayNetworking.send(new C2SFillRegion(
-                        startPos, BlackBoardSelectionState.startX, BlackBoardSelectionState.startY,
-                        pos, gridX, gridY
-                ));
-            }
-
-            BlackBoardSelectionState.selecting = false;
-            BlackBoardSelectionState.activeBoard = null;
-        }
-
         return ItemActionResult.SUCCESS;
     }
 
@@ -320,33 +290,6 @@ public class BlackBoardBlock extends BlockWithEntity {
         int[] pixel = getPixel(state, pos, hit.getPos());
         int gridX = pixel[0];
         int gridY = pixel[1];
-
-        if (player.isSneaking() && stack.isOf(AItems.CHALK)) {
-            if (world.isClient) {
-                if (!BlackBoardSelectionState.selecting) {
-                    BlackBoardSelectionState.selecting = true;
-                    BlackBoardSelectionState.activeBoard = pos;
-                    BlackBoardSelectionState.startX = gridX;
-                    BlackBoardSelectionState.startY = gridY;
-                } else {
-                    BlockPos startPos = BlackBoardSelectionState.activeBoard;
-                    BlockState startState = world.getBlockState(startPos);
-
-                    if (startState.isOf(this) && startState.get(FACING) == state.get(FACING)) {
-                        ClientPlayNetworking.send(new C2SFillRegion(
-                                startPos, BlackBoardSelectionState.startX, BlackBoardSelectionState.startY,
-                                pos, gridX, gridY
-                        ));
-                    }
-
-                    BlackBoardSelectionState.selecting = false;
-                    BlackBoardSelectionState.activeBoard = null;
-                }
-
-                System.out.println(BlackBoardSelectionState.selecting);
-            }
-            return ActionResult.SUCCESS;
-        }
 
         if (world.isClient) {
             return ActionResult.SUCCESS;

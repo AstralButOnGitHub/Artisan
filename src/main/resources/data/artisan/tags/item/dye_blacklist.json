@@ -6,6 +6,12 @@
     "minecraft:red_mushroom_block",
     "minecraft:brown_mushroom",
     "minecraft:red_mushroom",
+    "minecraft:blue_egg",
+    "minecraft:brown_egg",
+    "minecraft:red_sandstone",
+    "biomesoplenty:white_sandstone",
+    "biomesoplenty:orange_sandstone",
+    "biomesoplenty:black_sandstone",
     "#minecraft:flowers"
   ]
 }

@@ -9,6 +9,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(WorldRenderer.class)
 public interface WorldRendererAccessor {
-    @Invoker
+    @Invoker("drawCuboidShapeOutline")
     static void invokeDrawCuboidShapeOutline(final MatrixStack matrixStack, final VertexConsumer consumer, final VoxelShape shape, final double x, final double y, final double z, final float red, final float green, final float blue, final float alpha) {}
 }

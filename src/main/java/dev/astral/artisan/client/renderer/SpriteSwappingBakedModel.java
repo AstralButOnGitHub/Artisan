@@ -32,25 +32,14 @@ public class SpriteSwappingBakedModel implements BakedModel {
             Sprite oldSprite = quad.getSprite();
             int[] vertexData = Arrays.copyOf(quad.getVertexData(), quad.getVertexData().length);
 
-            // Standard block format has 8 ints per vertex.
-            // The U and V coordinates are stored at indexes 4 and 5.
             for (int i = 0; i < 4; i++) {
                 int vertexIndex = i * 8;
 
-                float oldU = Float.intBitsToFloat(vertexData[vertexIndex + 4]);
-                float oldV = Float.intBitsToFloat(vertexData[vertexIndex + 5]);
+                float normalizedU = (Float.intBitsToFloat(vertexData[vertexIndex + 4]) - oldSprite.getMinU()) / (oldSprite.getMaxU() - oldSprite.getMinU());
+                float normalizedV = (Float.intBitsToFloat(vertexData[vertexIndex + 5]) - oldSprite.getMinV()) / (oldSprite.getMaxV() - oldSprite.getMinV());
 
-                // 1. Un-bake the original coordinates (returns 0.0 to 1.0)
-                float normalizedU = (oldU - oldSprite.getMinU()) / (oldSprite.getMaxU() - oldSprite.getMinU());
-                float normalizedV = (oldV - oldSprite.getMinV()) / (oldSprite.getMaxV() - oldSprite.getMinV());
-
-                // 2. Re-bake using the new sprite's location on the atlas
-                float newU = targetSprite.getMinU() + normalizedU * (targetSprite.getMaxU() - targetSprite.getMinU());
-                float newV = targetSprite.getMinV() + normalizedV * (targetSprite.getMaxV() - targetSprite.getMinV());
-
-                // 3. Write back to the array
-                vertexData[vertexIndex + 4] = Float.floatToRawIntBits(newU);
-                vertexData[vertexIndex + 5] = Float.floatToRawIntBits(newV);
+                vertexData[vertexIndex + 4] = Float.floatToRawIntBits(targetSprite.getMinU() + normalizedU * (targetSprite.getMaxU() - targetSprite.getMinU()));
+                vertexData[vertexIndex + 5] = Float.floatToRawIntBits(targetSprite.getMinV() + normalizedV * (targetSprite.getMaxV() - targetSprite.getMinV()));
             }
 
             modifiedQuads.add(new BakedQuad(

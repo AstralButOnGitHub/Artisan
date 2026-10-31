@@ -1,6 +1,7 @@
 package dev.astral.artisan.client.renderer;
 
 import dev.astral.artisan.Artisan;
+import dev.astral.artisan.client.ArtisanClient;
 import dev.astral.artisan.content.blocks.turntable.TurnTableBlockEntity;
 import dev.astral.artisan.content.init.ABlocks;
 import dev.astral.artisan.mixin.accessor.BlockAccessor;
@@ -31,7 +32,7 @@ public class TurnTableBlockRenderer implements BlockEntityRenderer<TurnTableBloc
     public static final SpriteIdentifier SIGMA = new SpriteIdentifier(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, Identifier.of(Artisan.MOD_ID, "block/turning_wheel"));
 
     public TurnTableBlockRenderer(BlockEntityRendererFactory.Context context) {
-        ModelPart modelPart = context.getLayerModelPart(AModelLayer.TABLE);
+        ModelPart modelPart = context.getLayerModelPart(ArtisanClient.TABLE);
         this.bone = modelPart.getChild("bone");
     }
 

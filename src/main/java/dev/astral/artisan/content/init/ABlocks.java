@@ -24,8 +24,8 @@ import static dev.astral.artisan.Artisan.MOD_ID;
 
 public class ABlocks {
 
-    public static final Block TURNTABLE = registerBlock("turntable", new TurnTableBlock(AbstractBlock.Settings.copy(Blocks.BARREL)));
-    public static final Block BLACKBOARD = registerBlock("blackboard", new BlackBoardBlock(AbstractBlock.Settings.copy(Blocks.SPRUCE_PLANKS)));
+    public static final Block TURNTABLE = registerBlock("turntable", new TurnTableBlock(AbstractBlock.Settings.copy(Blocks.BARREL).nonOpaque()));
+    public static final Block BLACKBOARD = registerBlock("blackboard", new BlackBoardBlock(AbstractBlock.Settings.copy(Blocks.SPRUCE_PLANKS).nonOpaque()));
 
     public static final List<Block> SMALL_POTS = registerDyedPotBlocks("small_%s_pot", SmallPot.class);
     public static final List<Block> TALL_POTS = registerDyedPotBlocks("tall_%s_pot", TallPot.class);

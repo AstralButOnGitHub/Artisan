@@ -47,6 +47,11 @@ public class PaletteScreenHandler extends ScreenHandler {
 
         this.addSlot(new Slot(inventory, 0, 61, 33 + 43 - 9) {
             @Override
+            public boolean canInsert(ItemStack stack) {
+                return canDye(stack);
+            }
+
+            @Override
             public ItemStack insertStack(ItemStack stack, int count) {
                 onContentChanged(this.inventory);
                 return super.insertStack(stack, count);
@@ -115,22 +120,57 @@ public class PaletteScreenHandler extends ScreenHandler {
         this(syncId, playerInventory, new SimpleInventory(35));
     }
 
+    public boolean hasAColorInName(ItemStack stack) {
+        if (stack.contains(DataComponentTypes.DYED_COLOR)) {
+            return true;
+        }
+        String stackId = Registries.ITEM.getId(stack.getItem()).getPath();
+        for (DyeColor color : DyeColor.values()) {
+            String colorName = color.getName();
+
+            if (stackId.contains(colorName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean canDye(ItemStack stack) {
+        return hasAColorInName(stack) && canBeAColor(stack) && !stack.isIn(TagKey.of(RegistryKeys.ITEM, Artisan.id("dye_blacklist")));
+    }
+
+    private boolean canBeAColor(ItemStack inputStack) {
+        if (inputStack.contains(DataComponentTypes.DYED_COLOR)) {
+            return true;
+        }
+        if (inputStack.isIn(TagKey.of(RegistryKeys.ITEM, Artisan.id("dye_blacklist")))) {
+            return false;
+        }
+
+        Identifier id = Registries.ITEM.getId(inputStack.getItem());
+
+        for (DyeColor color : DyeColor.values()) {
+            if (id.getPath().contains(color.getName())) {
+                for (DyeColor targetColor : DyeColor.values()) {
+                    if (targetColor == color) continue;
+
+                    Identifier newId = Identifier.of(id.getNamespace(), id.getPath().replace(color.getName(), targetColor.getName()));
+
+                    if (Registries.ITEM.containsId(newId) && Registries.ITEM.get(newId) != Items.AIR) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
     @Override
     public void sendContentUpdates() {
         super.sendContentUpdates();
 
         ItemStack inputStack = inventory.getStack(0);
-
-        boolean hasAColorInName = false;
-        String stackId = Registries.ITEM.getId(inputStack.getItem()).getPath();
-        for (DyeColor color : DyeColor.values()) {
-            String colorName = color.getName();
-
-            if (stackId.contains(colorName)) {
-                hasAColorInName = true;
-                break;
-            }
-        }
 
         if (inputStack.isEmpty()) {
             inventory.setStack(1, ItemStack.EMPTY);
@@ -285,24 +325,9 @@ public class PaletteScreenHandler extends ScreenHandler {
     }
 
     private ItemStack getTargetItemStack(ItemStack inputStack, DyeColor targetColor) {
-        Identifier tagIdentifier = Artisan.id("tags/item/dye_blacklist");
-        TagKey<Item> itemTagKey = TagKey.of(RegistryKeys.ITEM, tagIdentifier);
-
-        if (inputStack.isIn(itemTagKey)) {
+        if (inputStack.isIn(TagKey.of(RegistryKeys.ITEM, Artisan.id("dye_blacklist")))) {
             return ItemStack.EMPTY;
         }
-
-        Optional<RegistryEntryList.Named<Item>> entryList = Registries.ITEM.getEntryList(itemTagKey);
-        if (entryList.isPresent()) {
-            RegistryEntryList.Named<Item> realList = entryList.get();
-
-            for (RegistryEntry<Item> entry : realList) {
-                Item item = entry.value();
-
-                System.out.println("Item in tag: " + Registries.ITEM.getId(item));
-            }
-        }
-
 
         String stackId = Registries.ITEM.getId(inputStack.getItem()).getPath();
         for (DyeColor color : DyeColor.values()) {
@@ -310,16 +335,15 @@ public class PaletteScreenHandler extends ScreenHandler {
 
             if (stackId.contains(colorName)) {
                 String replaceColorName = targetColor.getName();
+                Item item = Registries.ITEM.get(Identifier.of(Registries.ITEM.getId(inputStack.getItem()).getNamespace(), stackId.replace(colorName, replaceColorName)));
 
-                if (replaceColorName.equals("gray")) {
-                    replaceColorName = "dark_gray";
+                if (item == Items.AIR) {
+                    if (replaceColorName.equals("gray")) {
+                        replaceColorName = "dark_gray";
+                    }
+                    item = Registries.ITEM.get(Identifier.of(Registries.ITEM.getId(inputStack.getItem()).getNamespace(), stackId.replace(colorName, replaceColorName)));
                 }
-                Identifier identifier = Identifier.of(Registries.ITEM.getId(inputStack.getItem()).getNamespace(), stackId.replace(colorName, replaceColorName));
-                Item item = Registries.ITEM.get(identifier);
-
-                if (item != Items.AIR) {
-                    return new ItemStack(item, inputStack.getCount());
-                }
+                return inputStack.copyComponentsToNewStack(item, inputStack.getCount());
             }
         }
 

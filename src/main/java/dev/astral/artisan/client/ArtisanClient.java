@@ -1,7 +1,6 @@
 package dev.astral.artisan.client;
 
 import dev.astral.artisan.Artisan;
-import dev.astral.artisan.client.renderer.AModelLayer;
 import dev.astral.artisan.client.renderer.BlackBoardBlockEntityRenderer;
 import dev.astral.artisan.client.renderer.TurnTableBlockRenderer;
 import dev.astral.artisan.client.screen.PaletteScreen;
@@ -29,6 +28,7 @@ import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
+import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.DyedColorComponent;
@@ -39,10 +39,11 @@ import net.minecraft.util.math.Vec3d;
 import java.awt.*;
 
 public class ArtisanClient implements ClientModInitializer {
+    public static EntityModelLayer TABLE = new EntityModelLayer(Artisan.id("table"), "main");
 
     @Override
     public void onInitializeClient() {
-        AModelLayer.init();
+        EntityModelLayerRegistry.registerModelLayer(TABLE, TurnTableBlockRenderer::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ClayGolemModel.CLAY_GOLEM, ClayGolemModel::getTexturedModelData);
         EntityRendererRegistry.register(AEntities.CLAY_GOLEM, ClayGolemRenderer::new);
         HandledScreens.register(Artisan.PALETTE_SCREEN_HANDLER, PaletteScreen::new);
@@ -57,17 +58,6 @@ public class ArtisanClient implements ClientModInitializer {
             }
             return type.getColor(stack, -1);
         }, AItems.CHALK);
-
-        WorldRenderEvents.AFTER_SETUP.register(context -> {
-            MinecraftClient client = MinecraftClient.getInstance();
-            Vec3d cameraPos = context.camera().getPos();
-            MatrixStack matrices = context.matrixStack();
-
-            if (client.world.getBlockEntity(client.player.getSteppingPos()) instanceof TurnTableBlockEntity turnTableBlockEntity) {
-                client.player.setYaw(context.camera().getYaw());
-            }
-
-        });
 
         ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof InventoryScreen) {

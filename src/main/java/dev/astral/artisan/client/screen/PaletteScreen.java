@@ -74,37 +74,9 @@ public class PaletteScreen extends HandledScreen<PaletteScreenHandler> {
         Map<Integer, Integer> activeDyes = handler.getActiveDyes();
         List<ItemStack> allDyes = handler.getDyeItems();
 
-        boolean hasAColorInName = false;
-        String stackId = Registries.ITEM.getId(handler.getSlot(0).getStack().getItem()).getPath();
-        for (DyeColor color : DyeColor.values()) {
-            String colorName = color.getName();
-
-            if (stackId.contains(colorName)) {
-                hasAColorInName = true;
-                break;
-            }
-        }
-
         int blendedColor = handler.getBlendedColor();
-        int hexColor = blendedColor & 0xFFFFFF;
-        String hexString = String.format("#%06X", hexColor);
-        String colorString = StringUtils.capitalize(StringUtils.replace(handler.getNearestDyeColor(blendedColor).asString(), "_", " "));
 
-        int yoffset = this.y + 50;
-        if (hasAColorInName) {
-            if (colorString.equals("Gray")) {
-                colorString = "Dark gray";
-            }
-            String nameString = " (" + colorString + ")";
-
-            int totalWidth = this.textRenderer.getWidth(hexString + nameString);
-            int startX = this.x + 88 - (totalWidth / 2);
-
-            context.drawCenteredTextWithShadow(this.textRenderer, hexString, startX + (this.textRenderer.getWidth(hexString) / 2), yoffset, hexColor | 0xFF000000);
-            context.drawTextWithShadow(this.textRenderer, nameString, startX + this.textRenderer.getWidth(hexString), yoffset, 0xFFFFFF);
-        } else {
-            context.drawCenteredTextWithShadow(this.textRenderer, hexString, this.x + 88, yoffset, hexColor | 0xFF000000);
-        }
+        context.fill(guiX + 83, guiY + 49, guiX + 93, guiY + 59, blendedColor |= 0xFF000000);
 
         for (int i = 0; i < allDyes.size(); i++) {
             int color = ((DyeItem)allDyes.get(i).getItem()).getColor().getEntityColor();

@@ -38,9 +38,12 @@ public class ArtisanJEI implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         List<PotteryRecipe> fakeRecipes = List.of(
-                new PotteryRecipe(Ingredient.ofStacks(Items.CLAY_BALL.getDefaultStack()), ABlocks.SMALL_POTS.getLast().asItem().getDefaultStack()),
-                new PotteryRecipe(Ingredient.ofStacks(Items.CLAY_BALL.getDefaultStack()), ABlocks.TALL_POTS.getLast().asItem().getDefaultStack()),
-                new PotteryRecipe(Ingredient.ofStacks(Items.CLAY_BALL.getDefaultStack()), ABlocks.WIDE_POTS.getLast().asItem().getDefaultStack())
+                new PotteryRecipe("forming", Ingredient.ofStacks(Items.CLAY_BALL.getDefaultStack()), ABlocks.SMALL_POTS.getLast().asItem().getDefaultStack()),
+                new PotteryRecipe("forming", Ingredient.ofStacks(Items.CLAY_BALL.getDefaultStack()), ABlocks.TALL_POTS.getLast().asItem().getDefaultStack()),
+                new PotteryRecipe("forming", Ingredient.ofStacks(Items.CLAY_BALL.getDefaultStack()), ABlocks.WIDE_POTS.getLast().asItem().getDefaultStack()),
+                new PotteryRecipe("glazing", Ingredient.ofStacks(ABlocks.SMALL_POTS.getLast().asItem().getDefaultStack()), ABlocks.SMALL_POTS.getFirst().asItem().getDefaultStack()),
+                new PotteryRecipe("glazing", Ingredient.ofStacks(ABlocks.TALL_POTS.getLast().asItem().getDefaultStack()), ABlocks.TALL_POTS.getFirst().asItem().getDefaultStack()),
+                new PotteryRecipe("glazing", Ingredient.ofStacks(ABlocks.WIDE_POTS.getLast().asItem().getDefaultStack()), ABlocks.WIDE_POTS.getFirst().asItem().getDefaultStack())
         );
 
         registration.addRecipes(PotteryRecipeCategory.TYPE, fakeRecipes);

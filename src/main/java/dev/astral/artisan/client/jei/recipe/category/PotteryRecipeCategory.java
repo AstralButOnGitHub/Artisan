@@ -14,9 +14,11 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.recipe.vanilla.IJeiGrindstoneRecipe;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.recipe.Ingredient;
 import net.minecraft.text.Text;
 
 public class PotteryRecipeCategory implements IRecipeCategory<PotteryRecipe> {
@@ -55,9 +57,17 @@ public class PotteryRecipeCategory implements IRecipeCategory<PotteryRecipe> {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, PotteryRecipe recipe, IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.INPUT, 3, 9)
+        builder.addSlot(RecipeIngredientRole.INPUT, 3, 0)
                 .setStandardSlotBackground()
                 .addIngredients(recipe.input());
+
+        builder.addSlot(RecipeIngredientRole.INPUT, 3, 19)
+                .setStandardSlotBackground()
+                .addIngredients(switch (recipe.part()) {
+                    case "forming" -> Ingredient.ofStacks(ABlocks.TURNTABLE.asItem().getDefaultStack());
+                    case "glazing" -> Ingredient.ofStacks(Blocks.CAMPFIRE.asItem().getDefaultStack());
+                    default -> Ingredient.ofStacks(Blocks.BARRIER.asItem().getDefaultStack());
+                });
 
         builder.addSlot(RecipeIngredientRole.OUTPUT, 49, 9)
                 .setStandardSlotBackground()

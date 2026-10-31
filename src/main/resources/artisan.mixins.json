@@ -10,7 +10,6 @@
   "client": [
     "MinecraftClientMixin",
     "accessor.HandledScreenAccessor",
-    "accessor.SpriteContentsAccessor",
     "accessor.WorldRendererAccessor"
   ],
   "injectors": {
