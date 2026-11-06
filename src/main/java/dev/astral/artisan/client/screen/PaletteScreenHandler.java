@@ -181,9 +181,7 @@ public class PaletteScreenHandler extends ScreenHandler {
         ItemStack result = getTargetItemStack(inputStack, targetColor).copy();
 
         if (result.contains(DataComponentTypes.DYED_COLOR) || result.isIn(ItemTags.DYEABLE)) {
-            DyedColorComponent existing = result.get(DataComponentTypes.DYED_COLOR);
-            selectedDyes.put(existing.rgb(), selectedDyes.getOrDefault(existing.rgb(), 0) + 1);
-            result.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(getBlendedColor(), true));
+            result.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(blendedRgb, true));
         }
 
         inventory.setStack(1, result);

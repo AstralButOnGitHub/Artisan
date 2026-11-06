@@ -5,9 +5,14 @@ import dev.astral.artisan.content.blocks.blackboard.BlackBoardBlock;
 import dev.astral.artisan.content.init.ABlocks;
 import dev.astral.artisan.content.init.AItems;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider;
 import net.minecraft.block.Block;
+//? if 1.21.1 {
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider;
 import net.minecraft.data.client.*;
+//?} else {
+/*import net.fabricmc.fabric.api.client.datagen.v1.provider.FabricModelProvider;
+import net.minecraft.client.data.*;
+*///?}
 import net.minecraft.util.Identifier;
 
 import java.util.List;

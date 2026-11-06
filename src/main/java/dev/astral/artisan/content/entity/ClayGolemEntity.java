@@ -1,4 +1,5 @@
-package dev.astral.artisan.content.entity;
+//?if 1.21.1 {
+/*package dev.astral.artisan.content.entity;
 
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.MobEntity;
@@ -68,3 +69,4 @@ public class ClayGolemEntity extends TameableEntity {
         return stack.isOf(Items.CLAY_BALL);
     }
 }
+*///?}

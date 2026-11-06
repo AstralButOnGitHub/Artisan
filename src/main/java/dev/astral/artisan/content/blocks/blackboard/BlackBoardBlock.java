@@ -16,8 +16,14 @@ import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
+//? if 1.21.1 {
+/*import net.minecraft.state.property.DirectionProperty;
+ *///?} else {
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.world.tick.ScheduledTickView;
+import net.minecraft.util.math.random.Random;
+//?}
 import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.*;
 import net.minecraft.util.hit.BlockHitResult;
@@ -34,7 +40,11 @@ import java.awt.*;
 import java.util.Objects;
 
 public class BlackBoardBlock extends BlockWithEntity {
-    public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
+    //? if 1.21.1 {
+    /*public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
+    *///?} else {
+    public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
+    //?}
 
     public static final BooleanProperty LEFT = BooleanProperty.of("left");
     public static final BooleanProperty RIGHT = BooleanProperty.of("right");
@@ -91,17 +101,24 @@ public class BlackBoardBlock extends BlockWithEntity {
         return getUpdatedConnection(ctx.getWorld(), ctx.getHorizontalPlayerFacing().getOpposite(), ctx.getBlockPos(), false);
     }
 
-    @Override
+    //? if 1.21.1 {
+    /*@Override
     public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
         return getUpdatedConnection(world, state.get(FACING), pos, state.get(FLUSH));
     }
+     *///?} else {
+     @Override
+     protected BlockState getStateForNeighborUpdate(BlockState state, WorldView world, ScheduledTickView tickView, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, Random random) {
+         return getUpdatedConnection(world, state.get(FACING), pos, state.get(FLUSH));
+     }
+     //?}
 
-    public boolean isValidState(WorldAccess world, BlockPos pos, Direction facing, boolean currentFlush) {
+    public boolean isValidState(WorldView world, BlockPos pos, Direction facing, boolean currentFlush) {
         BlockState neighborState = world.getBlockState(pos);
         return neighborState.isOf(this) && neighborState.get(FACING) == facing && neighborState.get(FLUSH) == currentFlush;
     }
 
-    private BlockState getUpdatedConnection(WorldAccess world, Direction facing, BlockPos pos, boolean flush) {
+    private BlockState getUpdatedConnection(WorldView world, Direction facing, BlockPos pos, boolean flush) {
         Direction leftDir;
         Direction rightDir;
         if (facing == Direction.UP || facing == Direction.DOWN) {
@@ -147,12 +164,20 @@ public class BlackBoardBlock extends BlockWithEntity {
     }
 
     @Override
-    public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
+    //? if 1.21.1 {
+        /*public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
+    *///?} else {
+        public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state, boolean keep_data) {
+    //?}
         if (MinecraftClient.getInstance().player.isSneaking() && world.getBlockEntity(pos) instanceof BlackBoardBlockEntity be) {
             Identifier id = Identifier.of(be.getWoodType().split("/")[0], be.getWoodType().split("/")[1]+"_planks");
             return Registries.ITEM.get(id).getDefaultStack();
         }
-        return super.getPickStack(world, pos, state);
+    //? if 1.21.1 {
+        /*return super.getPickStack(world, pos, state);
+    *///?} else {
+        return super.getPickStack(world, pos, state, keep_data);
+    //?}
     }
 
     public static int getLookedAtPixelColor() {
@@ -210,7 +235,8 @@ public class BlackBoardBlock extends BlockWithEntity {
     }
     int frame = 1;
 
-    @Override
+    //? if 1.21.1 {
+    /*@Override
     protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (stack.isIn(ItemTags.PLANKS)) {
             BlockEntity be = world.getBlockEntity(pos);
@@ -270,6 +296,68 @@ public class BlackBoardBlock extends BlockWithEntity {
 
         return ItemActionResult.SUCCESS;
     }
+    *///?} else {
+    @Override
+    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (stack.isIn(ItemTags.PLANKS)) {
+            BlockEntity be = world.getBlockEntity(pos);
+            if (be instanceof BlackBoardBlockEntity bbbe && stack.getItem() instanceof BlockItem blockItem) {
+                Block block = blockItem.getBlock();
+                Identifier id = Registries.ITEM.getId(stack.getItem());
+                String string = id.getNamespace() + "/" + id.getPath().replace("_planks", "");
+                boolean matchesWood = Objects.equals(bbbe.getWoodType(), string);
+
+                if (matchesWood) {
+                    return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
+                }
+
+                if (world.isClient) {
+                    world.playSound(
+                            pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                            block.getDefaultState().getSoundGroup().getPlaceSound(),
+                            SoundCategory.BLOCKS,
+                            1.0F, 1.0F, true
+                    );
+                    return ActionResult.SUCCESS;
+                }
+
+                return bbbe.setWoodType(string) ? ActionResult.SUCCESS : ActionResult.FAIL;
+            }
+        }
+
+        if (stack.isOf(Items.GLOW_INK_SAC)) {
+            world.setBlockState(pos, state.with(GLOWING, !state.get(GLOWING)));
+            return ActionResult.SUCCESS;
+        }
+
+        if (stack.isOf(Items.WET_SPONGE) || stack.isIn(ItemTags.WOOL)) {
+            BlockEntity be = world.getBlockEntity(pos);
+            if (be instanceof BlackBoardBlockEntity canvas) {
+                for (int x = -1; x < 2; x++) {
+                    for (int y = -1; y < 2; y++) {
+                        int[] pixel = getPixel(state, pos, hit.getPos());
+                        int gridX = pixel[0];
+                        int gridY = pixel[1];
+
+                        if (!(gridX + x > 16))
+                            canvas.setPixel(gridX + x, gridY + y, (byte) 0, (byte) 0, (byte) 0);
+                    }
+                }
+            }
+            return ActionResult.SUCCESS;
+        }
+
+        if (!stack.isOf(AItems.CHALK)) {
+            return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
+        }
+
+        if (!player.isSneaking()) {
+            return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
+        }
+
+        return ActionResult.SUCCESS;
+    }
+    //?}
 
     @Override
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {

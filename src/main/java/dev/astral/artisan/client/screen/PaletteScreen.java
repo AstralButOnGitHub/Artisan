@@ -4,6 +4,7 @@ import com.ibm.icu.impl.FormattedStringBuilder;
 import dev.astral.artisan.Artisan;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.ItemStack;
@@ -32,7 +33,11 @@ public class PaletteScreen extends HandledScreen<PaletteScreenHandler> {
         int guiX = (this.width - this.backgroundWidth) / 2;
         int guiY = (this.height - this.backgroundHeight) / 2;
 
-        context.drawGuiTexture(Artisan.id("palette"), guiX, guiY, 256, 256);
+        //? if 1.21.1 {
+        /*context.drawGuiTexture(Artisan.id("palette"), guiX, guiY, 256, 256);
+        *///?} else {
+        context.drawGuiTexture(RenderLayer::getGuiTextured, Artisan.id("palette"), guiX, guiY, 256, 256);
+        //?}
     }
 
     @Override

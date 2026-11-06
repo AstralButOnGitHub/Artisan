@@ -12,6 +12,11 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+//? if !1.21.1 {
+import net.minecraft.block.piston.PistonBehavior;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+//?}
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.util.Identifier;
 
@@ -23,9 +28,13 @@ import java.util.function.Function;
 import static dev.astral.artisan.Artisan.MOD_ID;
 
 public class ABlocks {
-
-    public static final Block TURNTABLE = registerBlock("turntable", new TurnTableBlock(AbstractBlock.Settings.copy(Blocks.BARREL).nonOpaque()));
+    //? if 1.21.1 {
+    /*public static final Block TURNTABLE = registerBlock("turntable", new TurnTableBlock(AbstractBlock.Settings.copy(Blocks.BARREL).nonOpaque()));
     public static final Block BLACKBOARD = registerBlock("blackboard", new BlackBoardBlock(AbstractBlock.Settings.copy(Blocks.SPRUCE_PLANKS).nonOpaque()));
+    *///?} else {
+    public static final Block TURNTABLE = registerBlock("turntable", key -> new TurnTableBlock(AbstractBlock.Settings.copy(Blocks.BARREL).nonOpaque().registryKey(key)));
+    public static final Block BLACKBOARD = registerBlock("blackboard", key -> new BlackBoardBlock(AbstractBlock.Settings.copy(Blocks.SPRUCE_PLANKS).nonOpaque().registryKey(key)));
+    //?}
 
     public static final List<Block> SMALL_POTS = registerDyedPotBlocks("small_%s_pot", SmallPot.class);
     public static final List<Block> TALL_POTS = registerDyedPotBlocks("tall_%s_pot", TallPot.class);
@@ -71,13 +80,13 @@ public class ABlocks {
                 .findFirst();
     }
 
-
     private static List<Block> registerDyedPotBlocks(String name, Class<? extends PotBlock> blockClass) {
         List<Block> dyedList = new ArrayList<>();
 
         for (PotColor bitchAssDyeColor : PotColor.values()) {
-            Block block;
-
+            String id = String.format(name, bitchAssDyeColor.getName());
+            //? if 1.21.1 {
+            /*Block block;
             try {
                 block = blockClass.getConstructor(AbstractBlock.Settings.class, PotColor.class).newInstance(
                         AbstractBlock.Settings.copy(Blocks.DECORATED_POT)
@@ -88,9 +97,20 @@ public class ABlocks {
             } catch (Exception e) {
                 throw new RuntimeException("Failed to construct pot block: " + blockClass.getName(), e);
             }
-
-            String id = String.format(name, bitchAssDyeColor.getName());
             dyedList.add(registerBlock(id, block));
+            *///?} else {
+            dyedList.add(registerBlock(id, key -> {
+                try {
+                    AbstractBlock.Settings settings = AbstractBlock.Settings.create().registryKey(key)
+                            .strength(0.0F, 0.0F).pistonBehavior(PistonBehavior.DESTROY).nonOpaque()
+                            .sounds(bitchAssDyeColor != PotColor.CLAY ? BlockSoundGroup.DECORATED_POT_SHATTER : BlockSoundGroup.PACKED_MUD)
+                            .mapColor(bitchAssDyeColor.getmapColor());
+                    return blockClass.getConstructor(AbstractBlock.Settings.class, PotColor.class).newInstance(settings, bitchAssDyeColor);
+                } catch (Exception e) {
+                    throw new RuntimeException("Failed to construct pot block: " + blockClass.getName(), e);
+                }
+            }));
+            //?}
         }
 
         return dyedList;
@@ -102,14 +122,22 @@ public class ABlocks {
         for (PotColor bitchAssDyeColor : PotColor.values()) {
             if (bitchAssDyeColor == PotColor.CLAY) continue;
 
-            AbstractBlock.Settings settings = AbstractBlock.Settings.copy(Blocks.TERRACOTTA)
+            String id = String.format(name, bitchAssDyeColor.getName());
+            //? if 1.21.1 {
+            /*AbstractBlock.Settings settings = AbstractBlock.Settings.copy(Blocks.TERRACOTTA)
                     .sounds(BlockSoundGroup.DECORATED_POT)
                     .mapColor(bitchAssDyeColor.getmapColor());
-
             Block block = blockFactory.apply(settings);
-
-            String id = String.format(name, bitchAssDyeColor.getName());
             dyedList.add(registerBlock(id, block));
+            *///?} else {
+            dyedList.add(registerBlock(id, key -> {
+                AbstractBlock.Settings settings = AbstractBlock.Settings.create().registryKey(key)
+                        .requiresTool().strength(1.25F, 4.2F)
+                        .sounds(BlockSoundGroup.DECORATED_POT)
+                        .mapColor(bitchAssDyeColor.getmapColor());
+                return blockFactory.apply(settings);
+            }));
+            //?}
         }
 
         return dyedList;
@@ -119,7 +147,8 @@ public class ABlocks {
         return Registry.register(Registries.BLOCK, Identifier.of(MOD_ID, name), block);
     }
 
-    private static Block registerBlock(String name, Block block) {
+    //? if 1.21.1 {
+    /*private static Block registerBlock(String name, Block block) {
         registerBlockItem(name, block);
         return Registry.register(Registries.BLOCK, Identifier.of(MOD_ID, name), block);
     }
@@ -128,6 +157,20 @@ public class ABlocks {
         Registry.register(Registries.ITEM, Identifier.of(MOD_ID, name),
                 new BlockItem(block, new Item.Settings()));
     }
+    *///?} else {
+    private static Block registerBlock(String name, Function<RegistryKey<Block>, Block> function) {
+        RegistryKey<Block> blockKey = RegistryKey.of(RegistryKeys.BLOCK, Identifier.of(MOD_ID, name));
+        Block toRegister = function.apply(blockKey);
+        registerBlockItem(name, toRegister);
+        return Registry.register(Registries.BLOCK, blockKey, toRegister);
+    }
+
+    private static void registerBlockItem(String name, Block block) {
+        Registry.register(Registries.ITEM, Identifier.of(MOD_ID, name),
+                new BlockItem(block, new Item.Settings().useBlockPrefixedTranslationKey()
+                        .registryKey(RegistryKey.of(RegistryKeys.ITEM, Identifier.of(MOD_ID, name)))));
+    }
+    //?}
 
     public static void init() {
     }

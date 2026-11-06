@@ -1,4 +1,5 @@
-package dev.astral.artisan.client.jei.recipe.category;
+//? if 1.21.1 {
+/*package dev.astral.artisan.client.jei.recipe.category;
 
 import dev.astral.artisan.Artisan;
 import dev.astral.artisan.client.jei.recipe.PotteryRecipe;
@@ -83,3 +84,4 @@ public class PotteryRecipeCategory implements IRecipeCategory<PotteryRecipe> {
     public void draw(PotteryRecipe recipe, IRecipeSlotsView recipeSlotsView, DrawContext graphics, double mouseX, double mouseY) {
     }
 }
+*///?}

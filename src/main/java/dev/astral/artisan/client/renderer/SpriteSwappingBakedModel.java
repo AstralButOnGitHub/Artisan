@@ -3,7 +3,9 @@ package dev.astral.artisan.client.renderer;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedQuad;
+//? if 1.21.1 {
 import net.minecraft.client.render.model.json.ModelOverrideList;
+//?}
 import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.util.math.Direction;
@@ -42,6 +44,7 @@ public class SpriteSwappingBakedModel implements BakedModel {
                 vertexData[vertexIndex + 5] = Float.floatToRawIntBits(targetSprite.getMinV() + normalizedV * (targetSprite.getMaxV() - targetSprite.getMinV()));
             }
 
+            //? if 1.21.1 {
             modifiedQuads.add(new BakedQuad(
                     vertexData,
                     quad.getColorIndex(),
@@ -49,6 +52,16 @@ public class SpriteSwappingBakedModel implements BakedModel {
                     targetSprite,
                     quad.hasShade()
             ));
+            //?} else {
+            /*modifiedQuads.add(new BakedQuad(
+                    vertexData,
+                    quad.getTintIndex(),
+                    quad.getFace(),
+                    targetSprite,
+                    quad.hasShade(),
+                    quad.getLightEmission()
+            ));
+            *///?}
         }
         return modifiedQuads;
     }
@@ -59,12 +72,14 @@ public class SpriteSwappingBakedModel implements BakedModel {
     public boolean hasDepth() { return original.hasDepth(); }
     @Override
     public boolean isSideLit() { return original.isSideLit(); }
+    //? if 1.21.1 {
     @Override
     public boolean isBuiltin() { return original.isBuiltin(); }
+    @Override
+    public ModelOverrideList getOverrides() { return original.getOverrides(); }
+    //?}
     @Override
     public Sprite getParticleSprite() { return targetSprite; }
     @Override
     public ModelTransformation getTransformation() { return original.getTransformation(); }
-    @Override
-    public ModelOverrideList getOverrides() { return original.getOverrides(); }
 }

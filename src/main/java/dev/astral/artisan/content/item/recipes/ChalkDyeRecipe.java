@@ -5,7 +5,6 @@ import dev.astral.artisan.content.init.AItems;
 import net.minecraft.component.type.DyedColorComponent;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.recipe.RecipeSerializer;
 import net.minecraft.recipe.SpecialCraftingRecipe;
 import net.minecraft.recipe.book.CraftingRecipeCategory;
@@ -26,7 +25,7 @@ public class ChalkDyeRecipe extends SpecialCraftingRecipe {
         ItemStack clay = ItemStack.EMPTY;
         List<ItemStack> dyes = Lists.newArrayList();
         boolean chalk_thingy = false;
-        for (int i = 0; i < input.getSize(); i++) {
+        for (int i = 0; i < (input.getWidth() * input.getHeight()); i++) {
             ItemStack stack = input.getStackInSlot(i);
             if (stack.isEmpty()) continue;
             if (stack.getItem() instanceof DyeItem) {
@@ -48,7 +47,7 @@ public class ChalkDyeRecipe extends SpecialCraftingRecipe {
         ItemStack clay = ItemStack.EMPTY;
         List<DyeItem> dyes = Lists.newArrayList();
 
-        for (int i = 0; i < input.getSize(); i++) {
+        for (int i = 0; i < (input.getWidth() * input.getHeight()); i++) {
             ItemStack stack = input.getStackInSlot(i);
             if (stack.isEmpty()) continue;
 
@@ -67,13 +66,15 @@ public class ChalkDyeRecipe extends SpecialCraftingRecipe {
         return DyedColorComponent.setColor(result, dyes);
     }
 
-    @Override
+    //? 1.21.1 {
+    /*@Override
     public boolean fits(int width, int height) {
         return width * height >= 2;
     }
+    *///?}
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<? extends SpecialCraftingRecipe> getSerializer() {
         return AItems.CHALK_DYE;
     }
 }
