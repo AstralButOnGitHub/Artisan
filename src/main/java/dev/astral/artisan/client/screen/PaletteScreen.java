@@ -23,8 +23,6 @@ public class PaletteScreen extends HandledScreen<PaletteScreenHandler> {
         super(handler, inventory, title);
     }
 
-    private boolean isColorThingEnabled = false;
-
     @Override
     protected void drawForeground(DrawContext context, int mouseX, int mouseY) {
     }
@@ -35,14 +33,6 @@ public class PaletteScreen extends HandledScreen<PaletteScreenHandler> {
         int guiY = (this.height - this.backgroundHeight) / 2;
 
         context.drawGuiTexture(Artisan.id("palette"), guiX, guiY, 256, 256);
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (mouseX >= this.x + 84 && mouseX <= this.x + 84 + 8 && mouseY >= this.y + 65 && mouseY <= this.y + 65 + 8) {
-            isColorThingEnabled = !isColorThingEnabled;
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
@@ -59,6 +49,29 @@ public class PaletteScreen extends HandledScreen<PaletteScreenHandler> {
 
             context.drawTooltip(this.textRenderer, tool, itemStack.getTooltipData(), x, y);
         }
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (!this.focusedSlot.getStack().isEmpty() && this.focusedSlot.getStack().getItem() instanceof DyeItem dyeItem) {
+            int color = dyeItem.getColor().getEntityColor();
+
+            if (verticalAmount > 0) {
+                this.handler.selectedDyes.put(color, this.handler.selectedDyes.getOrDefault(color, 0) + 1);
+                this.handler.onContentChanged(this.handler.inventory);
+            } else {
+                int current = this.handler.selectedDyes.getOrDefault(color, 0);
+                if (current > 0) {
+                    if (current == 1) {
+                        this.handler.selectedDyes.remove(color);
+                    } else {
+                        this.handler.selectedDyes.put(color, current - 1);
+                    }
+                    this.handler.onContentChanged(this.handler.inventory);
+                }
+            }
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override

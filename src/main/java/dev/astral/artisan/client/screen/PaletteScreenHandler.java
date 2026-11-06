@@ -33,9 +33,8 @@ import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 public class PaletteScreenHandler extends ScreenHandler {
-    private final Inventory inventory;
-    private final Map<Integer, Integer> selectedDyes = new HashMap<>();
-    private boolean overwriteEnabled = true;
+    public final Inventory inventory;
+    public final Map<Integer, Integer> selectedDyes = new HashMap<>();
 
     public Map<Integer, Integer> getActiveDyes() {
         return Collections.unmodifiableMap(selectedDyes);
@@ -182,13 +181,9 @@ public class PaletteScreenHandler extends ScreenHandler {
         ItemStack result = getTargetItemStack(inputStack, targetColor).copy();
 
         if (result.contains(DataComponentTypes.DYED_COLOR) || result.isIn(ItemTags.DYEABLE)) {
-            if (overwriteEnabled || !result.contains(DataComponentTypes.DYED_COLOR)) {
-                result.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(blendedRgb, true));
-            } else {
-                DyedColorComponent existing = result.get(DataComponentTypes.DYED_COLOR);
-                selectedDyes.put(existing.rgb(), selectedDyes.getOrDefault(existing.rgb(), 0) + 1);
-                result.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(getBlendedColor(), true));
-            }
+            DyedColorComponent existing = result.get(DataComponentTypes.DYED_COLOR);
+            selectedDyes.put(existing.rgb(), selectedDyes.getOrDefault(existing.rgb(), 0) + 1);
+            result.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(getBlendedColor(), true));
         }
 
         inventory.setStack(1, result);
