@@ -67,11 +67,11 @@ public class ChalkDyeRecipe extends SpecialCraftingRecipe {
     }
 
     //? 1.21.1 {
-    /*@Override
+    @Override
     public boolean fits(int width, int height) {
         return width * height >= 2;
     }
-    *///?}
+    //?}
 
     @Override
     public RecipeSerializer<? extends SpecialCraftingRecipe> getSerializer() {

@@ -1,5 +1,5 @@
 //? if 1.21.1 {
-/*package dev.astral.artisan.client.jei;
+package dev.astral.artisan.client.jei;
 
 import dev.astral.artisan.Artisan;
 import dev.astral.artisan.client.jei.recipe.PotteryRecipe;
@@ -50,4 +50,4 @@ public class ArtisanJEI implements IModPlugin {
         registration.addRecipes(PotteryRecipeCategory.TYPE, fakeRecipes);
     }
 }
-*///?}
+//?}

@@ -8,10 +8,10 @@ import dev.astral.artisan.content.blocks.turntable.TurnTableBlockEntity;
 import dev.astral.artisan.content.init.ABlockEntities;
 import dev.astral.artisan.content.init.ABlocks;
 //? if 1.21.1 {
-/*import dev.astral.artisan.content.entity.ClayGolemModel;
+import dev.astral.artisan.content.entity.ClayGolemModel;
 import dev.astral.artisan.content.init.AEntities;
 import dev.astral.artisan.content.entity.ClayGolemRenderer;
-*///?}
+//?}
 import dev.astral.artisan.content.init.AItems;
 import dev.astral.artisan.content.item.ChalkItem;
 import dev.astral.artisan.mixin.accessor.HandledScreenAccessor;
@@ -47,23 +47,23 @@ public class ArtisanClient implements ClientModInitializer {
     public void onInitializeClient() {
         EntityModelLayerRegistry.registerModelLayer(TABLE, TurnTableBlockRenderer::getTexturedModelData);
         //? if 1.21.1 {
-        /*EntityModelLayerRegistry.registerModelLayer(ClayGolemModel.CLAY_GOLEM, ClayGolemModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(ClayGolemModel.CLAY_GOLEM, ClayGolemModel::getTexturedModelData);
         EntityRendererRegistry.register(AEntities.CLAY_GOLEM, ClayGolemRenderer::new);
-        *///?}
+        //?}
         HandledScreens.register(Artisan.PALETTE_SCREEN_HANDLER, PaletteScreen::new);
 
         BlockEntityRendererFactories.register(ABlockEntities.TURNTABLE_BE, TurnTableBlockRenderer::new);
         BlockEntityRendererFactories.register(ABlockEntities.BLACKBOARD_BE, BlackBoardBlockEntityRenderer::new);
         BlockRenderLayerMap.INSTANCE.putBlock(ABlocks.BLACKBOARD, RenderLayer.getCutout());
         //? if 1.21.1 {
-        /*ColorProviderRegistry.ITEM.register((stack, tintIndex) -> {
+        ColorProviderRegistry.ITEM.register((stack, tintIndex) -> {
             DyedColorComponent type = stack.get(DataComponentTypes.DYED_COLOR);
             if (type == null) {
                 return 0xFFFFFFFF;
             }
             return type.getColor(stack, -1);
         }, AItems.CHALK);
-        *///?}
+        //?}
 
         ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof InventoryScreen) {

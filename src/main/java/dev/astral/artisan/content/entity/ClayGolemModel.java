@@ -1,5 +1,5 @@
 //? if 1.21.1 {
-/*package dev.astral.artisan.content.entity;
+package dev.astral.artisan.content.entity;
 
 import dev.astral.artisan.Artisan;
 import net.minecraft.client.model.*;
@@ -53,4 +53,4 @@ public class ClayGolemModel<T extends ClayGolemEntity> extends SinglePartEntityM
 		this.animateMovement(ClayGolemModelAnimation.walk, limbSwing, limbSwingAmount, 2f, 2.5f);
 	}
 }
-*///?}
+//?}

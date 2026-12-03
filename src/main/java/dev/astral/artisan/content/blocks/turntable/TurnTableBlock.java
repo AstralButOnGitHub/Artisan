@@ -16,10 +16,10 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 //? if 1.21.1 {
-/*import net.minecraft.util.ItemActionResult;
- *///?} else {
-import net.minecraft.util.ActionResult;
-//?}
+import net.minecraft.util.ItemActionResult;
+ //?} else {
+/*import net.minecraft.util.ActionResult;
+*///?}
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -63,7 +63,7 @@ public class TurnTableBlock extends BlockWithEntity {
     }
 
     //? if 1.21.1 {
-    /*@Override
+    @Override
     protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (!(world.getBlockEntity(pos) instanceof TurnTableBlockEntity be)) {
             return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -134,8 +134,8 @@ public class TurnTableBlock extends BlockWithEntity {
 
         return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (!(world.getBlockEntity(pos) instanceof TurnTableBlockEntity be)) {
             return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
@@ -206,7 +206,7 @@ public class TurnTableBlock extends BlockWithEntity {
 
         return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
     }
-    //?}
+    *///?}
 
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         return SHAPE;

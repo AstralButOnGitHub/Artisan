@@ -15,10 +15,10 @@ import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.render.item.ItemRenderer;
 //? if 1.21.1 {
-/*import net.minecraft.client.render.model.json.ModelTransformationMode;
- *///?} else {
-import net.minecraft.item.ModelTransformationMode;
-//?}
+import net.minecraft.client.render.model.json.ModelTransformationMode;
+ //?} else {
+/*import net.minecraft.item.ModelTransformationMode;
+*///?}
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
@@ -99,17 +99,17 @@ public class TurnTableBlockRenderer implements BlockEntityRenderer<TurnTableBloc
             matrices.translate(-0.5f, 1, -0.5f);
             BlockAccessor accessor = (BlockAccessor) block;
             //? if 1.21.1 {
-            /*WorldRendererAccessor.invokeDrawCuboidShapeOutline(matrices, consumer, accessor.invokeGetOutlineShape(block.getDefaultState(), entity.getWorld(), entity.getPos(), ShapeContext.absent()), 0.0, 0.0, 0.0, 0.0f, 0.0f, 0.0f, 0.4F);
-            *///?} else {
-            VertexRendering.drawOutline(matrices, consumer, accessor.invokeGetOutlineShape(block.getDefaultState(), entity.getWorld(), entity.getPos(), ShapeContext.absent()), 0.0, 0.0, 0.0, 0);
-            //?}
+            WorldRendererAccessor.invokeDrawCuboidShapeOutline(matrices, consumer, accessor.invokeGetOutlineShape(block.getDefaultState(), entity.getWorld(), entity.getPos(), ShapeContext.absent()), 0.0, 0.0, 0.0, 0.0f, 0.0f, 0.0f, 0.4F);
+            //?} else {
+            /*VertexRendering.drawOutline(matrices, consumer, accessor.invokeGetOutlineShape(block.getDefaultState(), entity.getWorld(), entity.getPos(), ShapeContext.absent()), 0.0, 0.0, 0.0, 0);
+            *///?}
         } else {
             matrices.translate(-0.5f, 0, -0.5f);
             //? if 1.21.1 {
-            /*WorldRendererAccessor.invokeDrawCuboidShapeOutline(matrices, consumer, Block.createCuboidShape(0,12,0,16,16,16), 0.0, 0.0, 0.0, 0.0f, 0.0f, 0.0f, 0.4F);
-            *///?} else {
-            VertexRendering.drawOutline(matrices, consumer, Block.createCuboidShape(0,12,0,16,16,16), 0.0, 0.0, 0.0, 0);
-            //?}
+            WorldRendererAccessor.invokeDrawCuboidShapeOutline(matrices, consumer, Block.createCuboidShape(0,12,0,16,16,16), 0.0, 0.0, 0.0, 0.0f, 0.0f, 0.0f, 0.4F);
+            //?} else {
+            /*VertexRendering.drawOutline(matrices, consumer, Block.createCuboidShape(0,12,0,16,16,16), 0.0, 0.0, 0.0, 0);
+            *///?}
         }
         matrices.pop();
     }

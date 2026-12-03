@@ -1,5 +1,5 @@
 //? if 1.21.1 {
-/*package dev.astral.artisan.content.entity;
+package dev.astral.artisan.content.entity;
 
 import dev.astral.artisan.Artisan;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -29,4 +29,4 @@ public class ClayGolemRenderer extends MobEntityRenderer<ClayGolemEntity, ClayGo
         super.render(livingEntity, f, g, matrixStack, vertexConsumerProvider, i);
     }
 }
-*///?}
+//?}

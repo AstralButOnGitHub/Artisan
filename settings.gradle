@@ -20,6 +20,6 @@ stonecutter {
 
     // Configuration goes here
     create(getRootProject()) {
-        versions '1.21.1', '1.21.4', '1.21.8'
+        versions '1.21.1', '1.21.4'
     }
 }

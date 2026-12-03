@@ -11,10 +11,10 @@ import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.math.MatrixStack;
 //? if 1.21.1 {
-/*import net.minecraft.screen.PlayerScreenHandler;
-*///?} else {
-import net.minecraft.client.texture.SpriteAtlasTexture;
-//?}
+import net.minecraft.screen.PlayerScreenHandler;
+//?} else {
+/*import net.minecraft.client.texture.SpriteAtlasTexture;
+*///?}
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -38,12 +38,12 @@ public class BlackBoardBlockEntityRenderer implements BlockEntityRenderer<BlackB
         matrices.push();
 
         //? if 1.21.1 {
-        /*Function<Identifier, Sprite> atlasLookUp = MinecraftClient.getInstance().getSpriteAtlas(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE);
+        Function<Identifier, Sprite> atlasLookUp = MinecraftClient.getInstance().getSpriteAtlas(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE);
         VertexConsumer blockConsumer = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE));
-        *///?} else {
-        Function<Identifier, Sprite> atlasLookUp = MinecraftClient.getInstance().getSpriteAtlas(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
+        //?} else {
+        /*Function<Identifier, Sprite> atlasLookUp = MinecraftClient.getInstance().getSpriteAtlas(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
         VertexConsumer blockConsumer = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE));
-        //?}
+        *///?}
 
         Sprite blackboardSprite = atlasLookUp.apply(Identifier.of("artisan", "block/blackboard/"+entity.getWoodType()));
 
@@ -76,10 +76,10 @@ public class BlackBoardBlockEntityRenderer implements BlockEntityRenderer<BlackB
         matrices.translate(0.5f, 0f, 0.5f);
 
         //? if 1.21.1 {
-        /*float rotationAngle = entity.getCachedState().get(BlackBoardBlock.FACING).getOpposite().asRotation();
-        *///?} else {
-        float rotationAngle = entity.getCachedState().get(BlackBoardBlock.FACING).getOpposite().getPositiveHorizontalDegrees();
-        //?}
+        float rotationAngle = entity.getCachedState().get(BlackBoardBlock.FACING).getOpposite().asRotation();
+        //?} else {
+        /*float rotationAngle = entity.getCachedState().get(BlackBoardBlock.FACING).getOpposite().getPositiveHorizontalDegrees();
+        *///?}
         matrices.multiply(RotationAxis.POSITIVE_Y.rotation((float) Math.toRadians(-rotationAngle)));
 
         matrices.translate(-0.5f, 0f, -0.5f);

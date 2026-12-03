@@ -34,10 +34,10 @@ public class PaletteScreen extends HandledScreen<PaletteScreenHandler> {
         int guiY = (this.height - this.backgroundHeight) / 2;
 
         //? if 1.21.1 {
-        /*context.drawGuiTexture(Artisan.id("palette"), guiX, guiY, 256, 256);
-        *///?} else {
-        context.drawGuiTexture(RenderLayer::getGuiTextured, Artisan.id("palette"), guiX, guiY, 256, 256);
-        //?}
+        context.drawGuiTexture(Artisan.id("palette"), guiX, guiY, 256, 256);
+        //?} else {
+        /*context.drawGuiTexture(RenderLayer::getGuiTextured, Artisan.id("palette"), guiX, guiY, 256, 256);
+        *///?}
     }
 
     @Override

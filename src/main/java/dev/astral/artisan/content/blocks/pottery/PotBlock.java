@@ -10,10 +10,10 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Hand;
 //? if 1.21.1 {
-/*import net.minecraft.util.ItemActionResult;
-*///?} else {
-import net.minecraft.util.ActionResult;
-//?}
+import net.minecraft.util.ItemActionResult;
+//?} else {
+/*import net.minecraft.util.ActionResult;
+*///?}
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -34,7 +34,7 @@ public abstract class PotBlock extends Block {
     public abstract void convertToColored(PotColor color, BlockState state, World world, BlockPos pos);
 
     //? if 1.21.1 {
-    /*@Override
+    @Override
     protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (stack.getItem() instanceof DyeItem dyeItem && getPotColor() != PotColor.CLAY) {
             if (dyeItem.getColor() == null) return ItemActionResult.FAIL;
@@ -45,8 +45,8 @@ public abstract class PotBlock extends Block {
         }
         return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (stack.getItem() instanceof DyeItem dyeItem && getPotColor() != PotColor.CLAY) {
             if (dyeItem.getColor() == null) return ActionResult.FAIL;
@@ -57,7 +57,7 @@ public abstract class PotBlock extends Block {
         }
         return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
     }
-    //?}
+    *///?}
 
     public PotColor getPotColor() {
         return this.potColor;

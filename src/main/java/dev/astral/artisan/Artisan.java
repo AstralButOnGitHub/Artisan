@@ -3,7 +3,7 @@ package dev.astral.artisan;
 import dev.astral.artisan.client.screen.PaletteScreenHandler;
 import dev.astral.artisan.content.init.*;
 //? if 1.21.1
-//import dev.astral.artisan.content.entity.ClayGolemEntity;
+import dev.astral.artisan.content.entity.ClayGolemEntity;
 import dev.astral.artisan.content.item.ChalkItem;
 import dev.astral.artisan.networking.C2SChalkScroll;
 import dev.astral.artisan.networking.C2SUpdateChalk;
@@ -34,9 +34,9 @@ public class Artisan implements ModInitializer {
 
         Registry.register(Registries.SCREEN_HANDLER, id("palette"), PALETTE_SCREEN_HANDLER);
         //?if 1.21.1 {
-        /*AEntities.init();
+        AEntities.init();
         FabricDefaultAttributeRegistry.register(AEntities.CLAY_GOLEM, ClayGolemEntity.createAttributes());
-        *///?}
+        //?}
 
         PayloadTypeRegistry.playC2S().register(C2SUpdateChalk.ID, C2SUpdateChalk.CODEC);
         PayloadTypeRegistry.playC2S().register(C2SChalkScroll.ID, C2SChalkScroll.CODEC);

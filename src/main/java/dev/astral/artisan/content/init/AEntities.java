@@ -1,5 +1,5 @@
 //?if 1.21.1 {
-/*package dev.astral.artisan.content.init;
+package dev.astral.artisan.content.init;
 
 import dev.astral.artisan.Artisan;
 import dev.astral.artisan.content.entity.ClayGolemEntity;
@@ -18,4 +18,4 @@ public class AEntities {
 
     }
 }
-*///?}
+//?}
