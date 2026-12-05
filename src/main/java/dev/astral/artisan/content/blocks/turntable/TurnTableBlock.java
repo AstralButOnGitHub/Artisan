@@ -9,16 +9,22 @@ import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.Properties;
+import net.minecraft.state.property.Property;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 //? if 1.21.1 {
 import net.minecraft.util.ItemActionResult;
  //?} else {
 /*import net.minecraft.util.ActionResult;
+import net.minecraft.world.block.WireOrientation;
 *///?}
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -32,19 +38,35 @@ import org.jetbrains.annotations.Nullable;
 public class TurnTableBlock extends BlockWithEntity {
     private static final VoxelShape SHAPE = Block.createCuboidShape(0, 0, 0, 16, 8, 16);
     private static final VoxelShape REAL_SHAPE = Block.createCuboidShape(0, 0, 0, 16, 12, 16);
+    public static final BooleanProperty POWERED = Properties.POWERED;
 
     public TurnTableBlock(Settings settings) {
         super(settings);
+        this.setDefaultState(this.stateManager.getDefaultState().with(POWERED, false));
     }
 
-    @Override
-    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
-        super.randomDisplayTick(state, world, pos, random);
+    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+        builder.add(POWERED);
     }
 
+    public BlockState getPlacementState(ItemPlacementContext ctx) {
+        return this.getDefaultState().with(POWERED, ctx.getWorld().isReceivingRedstonePower(ctx.getBlockPos()));
+    }
+
+    //? if 1.21.1 {
     @Override
-    public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        return super.onBreak(world, pos, state, player);
+    protected void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
+    //? } else {
+    /*@Override
+    protected void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, @Nullable WireOrientation wireOrientation, boolean notify) {
+    *///? }
+        if (!world.isClient) {
+            boolean bl = world.isReceivingRedstonePower(pos);
+            if (bl != state.get(POWERED)) {
+                world.setBlockState(pos, state.with(POWERED, bl), 2);
+            }
+
+        }
     }
 
     @Override
@@ -56,7 +78,7 @@ public class TurnTableBlock extends BlockWithEntity {
     protected int getComparatorOutput(BlockState state, World world, BlockPos pos) {
         BlockEntity blockEntity = world.getBlockEntity(pos);
         if (blockEntity instanceof TurnTableBlockEntity entity) {
-            return (int) entity.getTargetSpeed() != 0 ? 15 : 0;
+            return entity.getPotState() != TurnTablePotState.EMPTY ? 15 : 0;
         } else {
             return 0;
         }
@@ -69,8 +91,27 @@ public class TurnTableBlock extends BlockWithEntity {
             return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
-        if (stack.isEmpty() && player.isSneaking()) {
-            be.setSpinny(!be.isSpinny());
+        if (be.getPotState() != TurnTablePotState.EMPTY && player.isSneaking()) {
+            world.playSound(player, pos, SoundEvents.ENTITY_ARMADILLO_SCUTE_DROP, SoundCategory.PLAYERS);
+
+            if (!world.isClient) {
+                Block block = switch (be.getPotState()) {
+                    case EMPTY, SMALL -> ABlocks.SMALL_POTS.getLast();
+                    case TALL -> ABlocks.TALL_POTS.getLast();
+                    case WIDE -> ABlocks.WIDE_POTS.getLast();
+                };
+                ItemStack itemStack = block.asItem().getDefaultStack();
+
+                if (!itemStack.isEmpty()) {
+                    Vec3d vec3d = Vec3d.add(pos, 0.5F, 1.01, 0.5F).addRandom(world.random, 0.7F);
+                    ItemStack itemStack2 = itemStack.copy();
+                    ItemEntity itemEntity = new ItemEntity(world, vec3d.getX(), vec3d.getY(), vec3d.getZ(), itemStack2);
+                    itemEntity.setToDefaultPickupDelay();
+                    world.spawnEntity(itemEntity);
+                }
+            }
+            be.setPotState(TurnTablePotState.EMPTY);
+
             return ItemActionResult.success(world.isClient);
         }
 
@@ -105,30 +146,6 @@ public class TurnTableBlock extends BlockWithEntity {
             be.setPotState(TurnTablePotState.WIDE);
             stack.decrement(1);
             world.playSound(player, pos, SoundEvents.BLOCK_MUD_PLACE, SoundCategory.PLAYERS);
-            return ItemActionResult.success(world.isClient);
-        }
-
-        if (stack.isOf(Items.STRING) && be.getPotState() != TurnTablePotState.EMPTY) {
-            world.playSound(player, pos, SoundEvents.ENTITY_ARMADILLO_SCUTE_DROP, SoundCategory.PLAYERS);
-
-            if (!world.isClient) {
-                Block block = switch (be.getPotState()) {
-                    case EMPTY, SMALL -> ABlocks.SMALL_POTS.getLast();
-                    case TALL -> ABlocks.TALL_POTS.getLast();
-                    case WIDE -> ABlocks.WIDE_POTS.getLast();
-                };
-                ItemStack itemStack = block.asItem().getDefaultStack();
-
-                if (!itemStack.isEmpty()) {
-                    Vec3d vec3d = Vec3d.add(pos, 0.5F, 1.01, 0.5F).addRandom(world.random, 0.7F);
-                    ItemStack itemStack2 = itemStack.copy();
-                    ItemEntity itemEntity = new ItemEntity(world, vec3d.getX(), vec3d.getY(), vec3d.getZ(), itemStack2);
-                    itemEntity.setToDefaultPickupDelay();
-                    world.spawnEntity(itemEntity);
-                }
-            }
-            be.setPotState(TurnTablePotState.EMPTY);
-
             return ItemActionResult.success(world.isClient);
         }
 
@@ -141,8 +158,27 @@ public class TurnTableBlock extends BlockWithEntity {
             return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
         }
 
-        if (stack.isEmpty() && player.isSneaking()) {
-            be.setSpinny(!be.isSpinny());
+        if (be.getPotState() != TurnTablePotState.EMPTY && player.isSneaking()) {
+            world.playSound(player, pos, SoundEvents.ENTITY_ARMADILLO_SCUTE_DROP, SoundCategory.PLAYERS);
+
+            if (!world.isClient) {
+                Block block = switch (be.getPotState()) {
+                    case EMPTY, SMALL -> ABlocks.SMALL_POTS.getLast();
+                    case TALL -> ABlocks.TALL_POTS.getLast();
+                    case WIDE -> ABlocks.WIDE_POTS.getLast();
+                };
+                ItemStack itemStack = block.asItem().getDefaultStack();
+
+                if (!itemStack.isEmpty()) {
+                    Vec3d vec3d = Vec3d.add(pos, 0.5F, 1.01, 0.5F).addRandom(world.random, 0.7F);
+                    ItemStack itemStack2 = itemStack.copy();
+                    ItemEntity itemEntity = new ItemEntity(world, vec3d.getX(), vec3d.getY(), vec3d.getZ(), itemStack2);
+                    itemEntity.setToDefaultPickupDelay();
+                    world.spawnEntity(itemEntity);
+                }
+            }
+            be.setPotState(TurnTablePotState.EMPTY);
+
             return ActionResult.SUCCESS;
         }
 
@@ -177,30 +213,6 @@ public class TurnTableBlock extends BlockWithEntity {
             be.setPotState(TurnTablePotState.WIDE);
             stack.decrement(1);
             world.playSound(player, pos, SoundEvents.BLOCK_MUD_PLACE, SoundCategory.PLAYERS);
-            return ActionResult.SUCCESS;
-        }
-
-        if (stack.isOf(Items.STRING) && be.getPotState() != TurnTablePotState.EMPTY) {
-            world.playSound(player, pos, SoundEvents.ENTITY_ARMADILLO_SCUTE_DROP, SoundCategory.PLAYERS);
-
-            if (!world.isClient) {
-                Block block = switch (be.getPotState()) {
-                    case EMPTY, SMALL -> ABlocks.SMALL_POTS.getLast();
-                    case TALL -> ABlocks.TALL_POTS.getLast();
-                    case WIDE -> ABlocks.WIDE_POTS.getLast();
-                };
-                ItemStack itemStack = block.asItem().getDefaultStack();
-
-                if (!itemStack.isEmpty()) {
-                    Vec3d vec3d = Vec3d.add(pos, 0.5F, 1.01, 0.5F).addRandom(world.random, 0.7F);
-                    ItemStack itemStack2 = itemStack.copy();
-                    ItemEntity itemEntity = new ItemEntity(world, vec3d.getX(), vec3d.getY(), vec3d.getZ(), itemStack2);
-                    itemEntity.setToDefaultPickupDelay();
-                    world.spawnEntity(itemEntity);
-                }
-            }
-            be.setPotState(TurnTablePotState.EMPTY);
-
             return ActionResult.SUCCESS;
         }
 

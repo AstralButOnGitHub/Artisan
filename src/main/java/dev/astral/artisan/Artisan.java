@@ -31,6 +31,7 @@ public class Artisan implements ModInitializer {
         ABlocks.init();
         AItems.init();
         AItemGroups.init();
+        ATags.init();
 
         Registry.register(Registries.SCREEN_HANDLER, id("palette"), PALETTE_SCREEN_HANDLER);
         //?if 1.21.1 {

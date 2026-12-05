@@ -12,7 +12,6 @@ import net.minecraft.util.math.BlockPos;
 
 public class TurnTableBlockEntity extends BlockEntity {
     private TurnTablePotState potState = TurnTablePotState.EMPTY;
-    private boolean isSpinny = false;
 
     private float angle = 0;
     private float spinSpeed;
@@ -50,13 +49,11 @@ public class TurnTableBlockEntity extends BlockEntity {
 
     private void writeCustomNbt(NbtCompound nbt) {
         nbt.putFloat("angle", this.angle);
-        nbt.putBoolean("isspinny", this.isSpinny);
         nbt.putString("potstate", this.potState.name());
     }
 
     private void readCustomNbt(NbtCompound nbt) {
         this.angle = nbt.getFloat("angle");
-        this.isSpinny = nbt.getBoolean("isspinny");
         try {
             this.potState = TurnTablePotState.valueOf(nbt.getString("potstate"));
         } catch (IllegalArgumentException e) {
@@ -77,12 +74,12 @@ public class TurnTableBlockEntity extends BlockEntity {
     }
 
     public boolean isSpinny() {
-        return this.isSpinny;
-    }
-
-    public void setSpinny(boolean spinny) {
-        this.isSpinny = spinny;
-        markDirtyAndSync();
+        BlockState state = this.world.getBlockState(this.pos);
+        if (state != null && state.get(TurnTableBlock.POWERED) != null) {
+            return state.get(TurnTableBlock.POWERED);
+        } else {
+            return false;
+        }
     }
 
     public float getAngle() {
@@ -91,10 +88,6 @@ public class TurnTableBlockEntity extends BlockEntity {
 
     public float getSpinSpeed() {
         return this.spinSpeed;
-    }
-
-    public float getTargetSpeed() {
-        return this.targetSpeed;
     }
 
     public void setAngle(float angle) {

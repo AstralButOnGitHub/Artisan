@@ -64,20 +64,17 @@ public class ABlocks {
             TERRACOTTA_BRICK_WALL
     );
 
-    public static Optional<Block> getDyedVariant(Block baseBlock, PotColor targetColor) {
-        List<Block> matchingList = ALL_DYED_BLOCKS.stream()
-                .filter(list -> list.contains(baseBlock))
-                .findFirst()
-                .orElse(null);
-
-        if (matchingList == null) {
-            return Optional.empty();
+    public static List<Block> getDyedVariants(PotColor targetColor) {
+        if (targetColor == null) {
+            return List.of();
         }
 
         String targetColorName = targetColor.getName();
-        return matchingList.stream()
+        return ALL_DYED_BLOCKS.stream()
+                .flatMap(List::stream)
                 .filter(block -> Registries.BLOCK.getId(block).getPath().contains(targetColorName))
-                .findFirst();
+                .distinct()
+                .toList();
     }
 
     private static List<Block> registerDyedPotBlocks(String name, Class<? extends PotBlock> blockClass) {
