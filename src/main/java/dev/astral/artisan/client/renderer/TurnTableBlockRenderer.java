@@ -3,11 +3,6 @@ package dev.astral.artisan.client.renderer;
 import dev.astral.artisan.Artisan;
 import dev.astral.artisan.client.ArtisanClient;
 import dev.astral.artisan.content.blocks.turntable.TurnTableBlockEntity;
-import dev.astral.artisan.content.init.ABlocks;
-import dev.astral.artisan.mixin.accessor.BlockAccessor;
-import dev.astral.artisan.mixin.accessor.WorldRendererAccessor;
-import net.minecraft.block.Block;
-import net.minecraft.block.ShapeContext;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.*;
 import net.minecraft.client.render.*;
@@ -22,11 +17,9 @@ import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.text.Text;
+import net.minecraft.item.Item;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.RotationAxis;
-import org.jetbrains.annotations.Nullable;
 
 public class TurnTableBlockRenderer implements BlockEntityRenderer<TurnTableBlockEntity> {
     private final ModelPart bone;
@@ -60,16 +53,11 @@ public class TurnTableBlockRenderer implements BlockEntityRenderer<TurnTableBloc
 
         matrices.translate(0, 1 + (8 / 16f), 0);
 
-        Block block = switch (entity.getPotState()) {
-            case EMPTY -> null;
-            case SMALL -> ABlocks.SMALL_POTS.getLast();
-            case TALL -> ABlocks.TALL_POTS.getLast();
-            case WIDE -> ABlocks.WIDE_POTS.getLast();
-        };
+        Item item = entity.getPotState().getItem();
 
-        if (block != null) {
+        if (item != null) {
             itemRenderer.renderItem(
-                    block.asItem().getDefaultStack(),
+                    item.getDefaultStack(),
                     ModelTransformationMode.NONE,
                     light,
                     overlay,
@@ -78,38 +66,6 @@ public class TurnTableBlockRenderer implements BlockEntityRenderer<TurnTableBloc
                     entity.getWorld(),
                     0
             );
-        }
-        matrices.pop();
-
-        final MinecraftClient client = MinecraftClient.getInstance();
-
-        if (client.crosshairTarget instanceof final BlockHitResult hitResult && hitResult.getBlockPos().equals(entity.getPos()) && client.player.canModifyBlocks() && !client.options.hudHidden) {
-            renderBlockOutline(entity, null, matrices, vertexConsumers, angle);
-            renderBlockOutline(entity, block, matrices, vertexConsumers, angle);
-        }
-    }
-
-    private static void renderBlockOutline(final TurnTableBlockEntity entity, @Nullable final Block block, final MatrixStack matrices, final VertexConsumerProvider vertexConsumerProvider, final float angle) {
-        final VertexConsumer consumer = vertexConsumerProvider.getBuffer(RenderLayer.LINES);
-
-        matrices.push();
-        matrices.translate(0.5f, -0.25f, 0.5f);
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(angle));
-        if (block != null) {
-            matrices.translate(-0.5f, 1, -0.5f);
-            BlockAccessor accessor = (BlockAccessor) block;
-            //? if 1.21.1 {
-            WorldRendererAccessor.invokeDrawCuboidShapeOutline(matrices, consumer, accessor.invokeGetOutlineShape(block.getDefaultState(), entity.getWorld(), entity.getPos(), ShapeContext.absent()), 0.0, 0.0, 0.0, 0.0f, 0.0f, 0.0f, 0.4F);
-            //?} else {
-            /*VertexRendering.drawOutline(matrices, consumer, accessor.invokeGetOutlineShape(block.getDefaultState(), entity.getWorld(), entity.getPos(), ShapeContext.absent()), 0.0, 0.0, 0.0, 0);
-            *///?}
-        } else {
-            matrices.translate(-0.5f, 0, -0.5f);
-            //? if 1.21.1 {
-            WorldRendererAccessor.invokeDrawCuboidShapeOutline(matrices, consumer, Block.createCuboidShape(0,12,0,16,16,16), 0.0, 0.0, 0.0, 0.0f, 0.0f, 0.0f, 0.4F);
-            //?} else {
-            /*VertexRendering.drawOutline(matrices, consumer, Block.createCuboidShape(0,12,0,16,16,16), 0.0, 0.0, 0.0, 0);
-            *///?}
         }
         matrices.pop();
     }

@@ -4,13 +4,11 @@
   "package": "dev.astral.artisan.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "CampfireBlockEntityMixin",
-    "accessor.BlockAccessor"
+    "CampfireBlockEntityMixin"
   ],
   "client": [
     "MinecraftClientMixin",
-    "accessor.HandledScreenAccessor",
-    "accessor.WorldRendererAccessor"
+    "accessor.HandledScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
