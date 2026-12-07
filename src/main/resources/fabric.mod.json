@@ -3,7 +3,7 @@
   "id": "artisan",
   "version": "${version}",
   "name": "Artisan",
-  "description": "Adds new decorational items and blocks",
+  "description": "Adds artisanal decoration like Pottery and Blackboards",
   "authors": [],
   "contact": {},
   "license": "All-Rights-Reserved",
